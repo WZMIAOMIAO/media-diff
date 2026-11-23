@@ -10,13 +10,15 @@ import type { UseImageCompareReturn } from '../hooks/useImageCompare';
 interface SidebarProps {
   compare: UseImageCompareReturn;
   onMoveFolder: (from: number, to: number) => void;
+  onRemoveFolder: (path: string) => void;
+  onClearFolders: () => void;
 }
 
 const MIN_W = 180;
 const MAX_W = 500;
 const DEFAULT_W = 250;
 
-function Sidebar({ compare, onMoveFolder }: SidebarProps) {
+function Sidebar({ compare, onMoveFolder, onRemoveFolder, onClearFolders }: SidebarProps) {
   const { t } = useI18n();
   const tree = useFolderTree(IMAGE_TREE_KEY);
   const [width, setWidth] = useState(DEFAULT_W);
@@ -73,8 +75,8 @@ function Sidebar({ compare, onMoveFolder }: SidebarProps) {
       <FolderInput onAddRoot={tree.addRoot} />
       <SelectedFoldersList
         folders={compare.selectedFolders}
-        onRemove={compare.removeFolder}
-        onClear={compare.clearFolders}
+        onRemove={onRemoveFolder}
+        onClear={onClearFolders}
         onMove={onMoveFolder}
         locked={!!compare.blind || !!compare.annotation}
       />

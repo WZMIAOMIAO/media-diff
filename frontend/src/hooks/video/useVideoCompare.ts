@@ -22,10 +22,10 @@ const VIDEO_COMMON_TEXTS_KEY = 'video_viewer_common_texts';
 export interface UseVideoCompareReturn {
   selectedFolders: SelectedFolder[];
   addFolder: (path: string) => Promise<void>;
-  removeFolder: (path: string) => void;
+  removeFolder: (path: string) => boolean;
   /** Reorder selected folders; columns/windows follow. Blocked in annotation/blind. */
   moveFolder: (from: number, to: number) => boolean;
-  clearFolders: () => void;
+  clearFolders: () => boolean;
 
   videosPerFolder: Map<string, VideoEntry[]>;
   filteredVideos: Map<string, VideoEntry[]>;
@@ -422,11 +422,11 @@ export function useVideoCompare(): UseVideoCompareReturn {
     (path: string) => {
       if (wipeRef.current) {
         void showAlert(t('wipe.locked.remove'));
-        return;
+        return false;
       }
       if (blindRef.current) {
         void showAlert(t('blind.locked.remove'));
-        return;
+        return false;
       }
       foldersRef.current = foldersRef.current.filter((f) => f.path !== path);
       const next = new Map(videosRef.current);
@@ -445,6 +445,7 @@ export function useVideoCompare(): UseVideoCompareReturn {
         foldersRef.current.map((f) => f.path),
       );
       forceUpdate();
+      return true;
     },
     [forceUpdate],
   );
@@ -475,11 +476,11 @@ export function useVideoCompare(): UseVideoCompareReturn {
   const clearFolders = useCallback(() => {
     if (wipeRef.current) {
       void showAlert(t('wipe.locked.clear'));
-      return;
+      return false;
     }
     if (blindRef.current) {
       void showAlert(t('blind.locked.clear'));
-      return;
+      return false;
     }
     foldersRef.current = [];
     videosRef.current = new Map();
@@ -492,6 +493,7 @@ export function useVideoCompare(): UseVideoCompareReturn {
     setRecursiveModeState(false);
     evictVideoThumbnailCacheForFolders([]);
     forceUpdate();
+    return true;
   }, [forceUpdate]);
 
   const setCurrentVideoIndex = useCallback(

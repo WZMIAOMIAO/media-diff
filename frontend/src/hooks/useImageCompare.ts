@@ -44,10 +44,10 @@ export interface UseImageCompareReturn {
   // 文件夹
   selectedFolders: SelectedFolder[];
   addFolder: (path: string) => Promise<void>;
-  removeFolder: (path: string) => void;
+  removeFolder: (path: string) => boolean;
   /** Reorder selected folders; columns/windows follow. Blocked in annotation/blind. */
   moveFolder: (from: number, to: number) => boolean;
-  clearFolders: () => void;
+  clearFolders: () => boolean;
 
   // 每文件夹的图片列表（原始）
   imagesPerFolder: Map<string, FileEntry[]>;
@@ -375,11 +375,11 @@ export function useImageCompare(): UseImageCompareReturn {
     (path: string) => {
       if (wipeRef.current) {
         void showAlert(t('wipe.locked.remove'));
-        return;
+        return false;
       }
       if (blindRef.current) {
         void showAlert(t('blind.locked.remove'));
-        return;
+        return false;
       }
       foldersRef.current = foldersRef.current.filter((f) => f.path !== path);
       const nextImages = new Map(imagesRef.current);
@@ -395,6 +395,7 @@ export function useImageCompare(): UseImageCompareReturn {
       evictImageCacheForFolders(remaining);
       evictThumbnailCacheForFolders(remaining);
       forceUpdate();
+      return true;
     },
     [forceUpdate],
   );
@@ -425,11 +426,11 @@ export function useImageCompare(): UseImageCompareReturn {
   const clearFolders = useCallback(() => {
     if (wipeRef.current) {
       void showAlert(t('wipe.locked.clear'));
-      return;
+      return false;
     }
     if (blindRef.current) {
       void showAlert(t('blind.locked.clear'));
-      return;
+      return false;
     }
     foldersRef.current = [];
     imagesRef.current = new Map();
@@ -442,6 +443,7 @@ export function useImageCompare(): UseImageCompareReturn {
     evictImageCacheForFolders([]);
     evictThumbnailCacheForFolders([]);
     forceUpdate();
+    return true;
   }, [forceUpdate]);
 
   const setCurrentIndex = useCallback(

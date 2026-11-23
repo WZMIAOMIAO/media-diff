@@ -123,6 +123,15 @@ export default function ImageComparePage() {
     if (compare.moveFolder(from, to)) watermark.reorder(from, to);
   };
 
+  const handleRemoveFolder = (path: string) => {
+    const index = compare.selectedFolders.findIndex((f) => f.path === path);
+    if (compare.removeFolder(path) && index >= 0) watermark.removeAt(index);
+  };
+
+  const handleClearFolders = () => {
+    if (compare.clearFolders()) watermark.clearTexts();
+  };
+
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#1e1e1e] text-[#e0e0e0]">
       <TopNav
@@ -139,7 +148,12 @@ export default function ImageComparePage() {
         onWipeToggle={handleWipeToggle}
       />
       <div className="flex-1 flex min-h-0">
-        <Sidebar compare={compare} onMoveFolder={handleMoveFolder} />
+        <Sidebar
+          compare={compare}
+          onMoveFolder={handleMoveFolder}
+          onRemoveFolder={handleRemoveFolder}
+          onClearFolders={handleClearFolders}
+        />
         <ThumbnailPanel compare={compare} />
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <ImageCompareArea

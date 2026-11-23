@@ -10,13 +10,15 @@ import type { UseVideoCompareReturn } from '../../hooks/video/useVideoCompare';
 interface VideoSidebarProps {
   compare: UseVideoCompareReturn;
   onMoveFolder: (from: number, to: number) => void;
+  onRemoveFolder: (path: string) => void;
+  onClearFolders: () => void;
 }
 
 const MIN_W = 180;
 const MAX_W = 500;
 const DEFAULT_W = 250;
 
-function VideoSidebar({ compare, onMoveFolder }: VideoSidebarProps) {
+function VideoSidebar({ compare, onMoveFolder, onRemoveFolder, onClearFolders }: VideoSidebarProps) {
   const { t } = useI18n();
   const tree = useVideoFolderTree(VIDEO_TREE_KEY);
   const [width, setWidth] = useState(DEFAULT_W);
@@ -73,8 +75,8 @@ function VideoSidebar({ compare, onMoveFolder }: VideoSidebarProps) {
       <VideoFolderInput onAddRoot={tree.addRoot} />
       <SelectedFoldersList
         folders={compare.selectedFolders}
-        onRemove={compare.removeFolder}
-        onClear={compare.clearFolders}
+        onRemove={onRemoveFolder}
+        onClear={onClearFolders}
         onMove={onMoveFolder}
         locked={!!compare.blind || !!compare.annotation}
       />

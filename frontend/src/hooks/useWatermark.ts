@@ -43,6 +43,19 @@ export function useWatermark(storageKey: string, defaultOutline = true) {
 
   const clearTexts = useCallback(() => setTextsState({}), []);
 
+  /** Drop the watermark for a removed window and shift later windows down. */
+  const removeAt = useCallback((index: number) => {
+    setTextsState((prev) => {
+      const next: Record<number, string> = {};
+      for (const [key, value] of Object.entries(prev)) {
+        const k = Number(key);
+        if (k === index) continue;
+        next[k > index ? k - 1 : k] = value;
+      }
+      return next;
+    });
+  }, []);
+
   /**
    * Move the text stored at window index ``from`` to ``to``, shifting the
    * in-between entries the same way the folder order is moved. Keeps the
@@ -88,5 +101,5 @@ export function useWatermark(storageKey: string, defaultOutline = true) {
     return map;
   }, [texts, style]);
 
-  return { style, setStyle, texts, setText, clearTexts, fillFolderNames, reorder, configs };
+  return { style, setStyle, texts, setText, clearTexts, removeAt, fillFolderNames, reorder, configs };
 }
