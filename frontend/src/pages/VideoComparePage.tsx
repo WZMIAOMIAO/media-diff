@@ -14,13 +14,17 @@ import AnnotationBar from '../components/AnnotationBar';
 import AnnotationInfoDialog from '../components/AnnotationInfoDialog';
 import { useVideoCompare } from '../hooks/video/useVideoCompare';
 import { useVideoPlayer } from '../hooks/video/useVideoPlayer';
+import { useVideoFolderTree } from '../hooks/video/useVideoFolderTree';
 import { useWatermark } from '../hooks/useWatermark';
 import { VIDEO_WATERMARK_KEY } from '../utils/watermarkStorage';
+import { VIDEO_TREE_KEY } from '../utils/treeStorage';
 import { showAlert, showConfirm } from '../dialog/store';
 
 export default function VideoComparePage() {
   const { t, lang } = useI18n();
   const compare = useVideoCompare();
+  const tree = useVideoFolderTree(VIDEO_TREE_KEY);
+  const treeRoots = tree.roots.map((root) => root.path);
   const player = useVideoPlayer({
     selectedFolders: compare.selectedFolders,
     currentVideos: compare.currentVideos,
@@ -168,6 +172,7 @@ export default function VideoComparePage() {
       <div className="flex-1 flex min-h-0">
         <VideoSidebar
           compare={compare}
+          tree={tree}
           onMoveFolder={handleMoveFolder}
           onRemoveFolder={handleRemoveFolder}
           onClearFolders={handleClearFolders}
@@ -180,6 +185,7 @@ export default function VideoComparePage() {
             histogramEnabled={histogramEnabled}
             colorPickerEnabled={colorPickerEnabled}
             watermarkConfigs={watermark.configs}
+            treeRoots={treeRoots}
           />
           {compare.annotation && (
             <AnnotationBar

@@ -10,6 +10,7 @@ import { getVideoTranscodeStatus, startVideoTranscode } from '../../api/video';
 import { clientToUV, getContentBox, EYEDROPPER_CURSOR } from '../../utils/colorSample';
 import { watermarkTextStyle } from '../../utils/watermark';
 import { isPointerInside } from '../../utils/pointer';
+import { getPathRelativeToRoot, getPathRelativeToRoots } from '../../utils/path';
 import { sharedToOwnFrame } from '../../utils/frame';
 import OverlayButtons from '../OverlayButtons';
 import ColorReadout, { type SamplePos } from '../ColorReadout';
@@ -29,6 +30,8 @@ interface VideoWindowProps {
   folderPath: string;
   video: VideoEntry | null;
   videoInfo: VideoInfo | undefined;
+  /** Added tree roots; used for the file-name hover path. */
+  treeRoots: string[];
   videoIndex: number;
   totalVideos: number;
   player: VideoPlayerApi;
@@ -79,6 +82,7 @@ export default function VideoWindow({
   folderPath,
   video,
   videoInfo,
+  treeRoots,
   videoIndex,
   totalVideos,
   player,
@@ -177,6 +181,16 @@ export default function VideoWindow({
     ]
       .filter(Boolean)
       .join(' · ') || t('videoMeta.unavailable');
+  const videoRelativePath = video
+    ?       getPathRelativeToRoots(
+        video.path,
+        treeRoots.map((path) => ({ path })),
+        true,
+      ) ??
+      video.rel ??
+      getPathRelativeToRoot(video.path, folderPath) ??
+      video.name
+    : '';
   const { zoom, panX, panY } = sharedZoom;
   const canDrag = zoom > 1;
 
@@ -564,7 +578,11 @@ export default function VideoWindow({
       <span className="flex items-center gap-1 min-w-0 flex-1 mr-1">
         {video ? (
           <>
-            <CopyableFileName name={video.name} className="text-xs text-[#e0e0e0]" />
+            <CopyableFileName
+              name={video.name}
+              title={videoRelativePath}
+              className="text-xs text-[#e0e0e0]"
+            />
             <span
               className="shrink min-w-0 truncate text-xs text-[#888888]"
               title={metaTooltip}
@@ -766,6 +784,7 @@ export default function VideoWindow({
             <div className="flex h-full min-w-0 items-center gap-2 px-2">
               <CopyableFileName
                 name={video.name}
+                title={videoRelativePath}
                 className="flex-1 text-xs text-[#e0e0e0]"
               />
               <span

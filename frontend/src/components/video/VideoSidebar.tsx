@@ -2,13 +2,13 @@ import { useState, type MouseEvent as ReactMouseEvent } from 'react';
 import VideoFolderInput from './VideoFolderInput';
 import VideoFolderTree from './VideoFolderTree';
 import SelectedFoldersList from '../SelectedFoldersList';
-import { useVideoFolderTree } from '../../hooks/video/useVideoFolderTree';
-import { VIDEO_TREE_KEY } from '../../utils/treeStorage';
+import type { VideoFolderTreeApi } from '../../hooks/video/useVideoFolderTree';
 import { useI18n } from '../../i18n';
 import type { UseVideoCompareReturn } from '../../hooks/video/useVideoCompare';
 
 interface VideoSidebarProps {
   compare: UseVideoCompareReturn;
+  tree: VideoFolderTreeApi;
   onMoveFolder: (from: number, to: number) => void;
   onRemoveFolder: (path: string) => void;
   onClearFolders: () => void;
@@ -18,9 +18,8 @@ const MIN_W = 180;
 const MAX_W = 500;
 const DEFAULT_W = 250;
 
-function VideoSidebar({ compare, onMoveFolder, onRemoveFolder, onClearFolders }: VideoSidebarProps) {
+function VideoSidebar({ compare, tree, onMoveFolder, onRemoveFolder, onClearFolders }: VideoSidebarProps) {
   const { t } = useI18n();
-  const tree = useVideoFolderTree(VIDEO_TREE_KEY);
   const [width, setWidth] = useState(DEFAULT_W);
   const [collapsed, setCollapsed] = useState(false);
 

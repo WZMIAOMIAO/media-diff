@@ -7,6 +7,7 @@ import { fetchImageBlob, fetchHistogram, histogramCache } from '../api';
 import { clientToUV, getContentBox, EYEDROPPER_CURSOR } from '../utils/colorSample';
 import { watermarkTextStyle } from '../utils/watermark';
 import { isPointerInside } from '../utils/pointer';
+import { getPathRelativeToRoot, getPathRelativeToRoots } from '../utils/path';
 import OverlayButtons from './OverlayButtons';
 import HistogramOverlay from './HistogramOverlay';
 import ColorReadout, { type SamplePos } from './ColorReadout';
@@ -47,6 +48,8 @@ interface ImageWindowProps {
   index: number;
   folder: SelectedFolder;
   image: FileEntry | null;
+  /** Added tree roots; used for the file-name hover path. */
+  treeRoots: string[];
   imageIndex: number;
   totalImages: number;
   sharedZoom: SharedZoomApi;
@@ -65,7 +68,9 @@ interface ImageWindowProps {
 
 export default function ImageWindow({
   index,
+  folder,
   image,
+  treeRoots,
   imageIndex,
   totalImages,
   sharedZoom,
@@ -331,6 +336,16 @@ export default function ImageWindow({
   const baseH = srcH * fitRatio;
   const panTransform = `translate(${panX}px, ${panY}px)`;
   const pickerVersion = `${zoom},${panX},${panY},${imageUrl ?? ''}`;
+  const imageRelativePath = image
+    ?       getPathRelativeToRoots(
+        image.path,
+        treeRoots.map((path) => ({ path })),
+        true,
+      ) ??
+      image.rel ??
+      getPathRelativeToRoot(image.path, folder.path) ??
+      image.name
+    : '';
 
   // In the 2x2 grid the bottom row renders its title bar below the image so
   // the labels sit at the outer edges instead of crowding the middle.
@@ -343,7 +358,11 @@ export default function ImageWindow({
       <span className="flex items-center gap-1 min-w-0 flex-1 mr-1">
         {image ? (
           <>
-            <CopyableFileName name={image.name} className="text-xs text-[#e0e0e0]" />
+            <CopyableFileName
+              name={image.name}
+              title={imageRelativePath}
+              className="text-xs text-[#e0e0e0]"
+            />
             <span className="shrink-0 text-xs text-[#888888]" title={resolution}>
               {resolution}
             </span>
@@ -520,6 +539,7 @@ export default function ImageWindow({
             <div className="flex h-full min-w-0 items-center gap-2 px-2">
               <CopyableFileName
                 name={image.name}
+                title={imageRelativePath}
                 className="flex-1 text-xs text-[#e0e0e0]"
               />
               <span className="shrink-0 text-xs text-[#888888]" title={resolution}>

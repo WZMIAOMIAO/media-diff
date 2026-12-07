@@ -49,6 +49,7 @@ interface VideoCompareAreaProps {
   histogramEnabled: boolean;
   colorPickerEnabled: boolean;
   watermarkConfigs: Record<number, WatermarkConfig>;
+  treeRoots: string[];
 }
 
 interface WindowInfo {
@@ -57,7 +58,7 @@ interface WindowInfo {
   video: VideoEntry | null;
 }
 
-function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnabled, watermarkConfigs }: VideoCompareAreaProps) {
+function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnabled, watermarkConfigs, treeRoots }: VideoCompareAreaProps) {
   const { t } = useI18n();
   const sharedZoom = useSharedZoom();
   const { zoomByAt } = sharedZoom;
@@ -206,6 +207,7 @@ function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnable
         folderPath={w.folderPath}
         video={w.video}
         videoInfo={videoInfos.get(w.folderPath)}
+        treeRoots={treeRoots}
         videoIndex={idx}
         totalVideos={totalVideos}
         player={player}

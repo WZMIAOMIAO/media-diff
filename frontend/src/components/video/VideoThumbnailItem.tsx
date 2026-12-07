@@ -53,6 +53,7 @@ function VideoThumbnailItem({ video, selected, loadPaused = false, onClick }: Vi
     return (
       <div
         title={video.rel}
+        onContextMenu={(e) => e.preventDefault()}
         className={`flex flex-col h-full px-1 pt-1 pb-0.5 border-b border-[#333333] border-l-2 ${
           selected ? 'bg-[#1f3a5f] border-l-[#4a9eff]' : 'border-l-transparent'
         }`}
@@ -75,6 +76,7 @@ function VideoThumbnailItem({ video, selected, loadPaused = false, onClick }: Vi
         onClick({ ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey })
       }
       title={video.rel ?? video.name}
+      onContextMenu={(e) => e.preventDefault()}
       className={`flex flex-col h-full px-1 pt-1 pb-0.5 cursor-default border-b border-[#333333] ${
         selected
           ? 'bg-[#1f3a5f] border-l-2 border-l-[#4a9eff]'

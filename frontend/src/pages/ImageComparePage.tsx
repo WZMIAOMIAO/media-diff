@@ -14,13 +14,17 @@ import AnnotationBar from '../components/AnnotationBar';
 import AnnotationInfoDialog from '../components/AnnotationInfoDialog';
 import { useImageCompare } from '../hooks/useImageCompare';
 import { useImagePrefetch } from '../hooks/useImagePrefetch';
+import { useFolderTree } from '../hooks/useFolderTree';
 import { useWatermark } from '../hooks/useWatermark';
 import { IMAGE_WATERMARK_KEY } from '../utils/watermarkStorage';
+import { IMAGE_TREE_KEY } from '../utils/treeStorage';
 import { showAlert, showConfirm } from '../dialog/store';
 
 export default function ImageComparePage() {
   const { t, lang } = useI18n();
   const compare = useImageCompare();
+  const tree = useFolderTree(IMAGE_TREE_KEY);
+  const treeRoots = tree.roots.map((root) => root.path);
   const [histogramEnabled, setHistogramEnabled] = useState(false);
   const [colorPickerEnabled, setColorPickerEnabled] = useState(false);
   const watermark = useWatermark(IMAGE_WATERMARK_KEY, false);
@@ -150,6 +154,7 @@ export default function ImageComparePage() {
       <div className="flex-1 flex min-h-0">
         <Sidebar
           compare={compare}
+          tree={tree}
           onMoveFolder={handleMoveFolder}
           onRemoveFolder={handleRemoveFolder}
           onClearFolders={handleClearFolders}
@@ -161,6 +166,7 @@ export default function ImageComparePage() {
             histogramEnabled={histogramEnabled}
             colorPickerEnabled={colorPickerEnabled}
             watermarkConfigs={watermark.configs}
+            treeRoots={treeRoots}
           />
           {compare.annotation && (
             <AnnotationBar

@@ -66,6 +66,20 @@ afterEach(() => {
   }
 });
 
+describe('video thumbnail context menu', () => {
+  it('suppresses the native browser context menu', () => {
+    const { getAllByTitle } = renderColumn();
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      getAllByTitle('v000.mp4')[0].dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+  });
+});
+
 describe('video thumbnail scroll gating', () => {
   it('loads initial visible thumbnails but defers new ones while scrolling', () => {
     vi.useFakeTimers();

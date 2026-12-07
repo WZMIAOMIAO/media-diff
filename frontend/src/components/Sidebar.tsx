@@ -2,13 +2,13 @@ import { useState, type MouseEvent as ReactMouseEvent } from 'react';
 import FolderInput from './FolderInput';
 import FolderTree from './FolderTree';
 import SelectedFoldersList from './SelectedFoldersList';
-import { useFolderTree } from '../hooks/useFolderTree';
-import { IMAGE_TREE_KEY } from '../utils/treeStorage';
+import type { FolderTreeApi } from '../hooks/useFolderTree';
 import { useI18n } from '../i18n';
 import type { UseImageCompareReturn } from '../hooks/useImageCompare';
 
 interface SidebarProps {
   compare: UseImageCompareReturn;
+  tree: FolderTreeApi;
   onMoveFolder: (from: number, to: number) => void;
   onRemoveFolder: (path: string) => void;
   onClearFolders: () => void;
@@ -18,9 +18,8 @@ const MIN_W = 180;
 const MAX_W = 500;
 const DEFAULT_W = 250;
 
-function Sidebar({ compare, onMoveFolder, onRemoveFolder, onClearFolders }: SidebarProps) {
+function Sidebar({ compare, tree, onMoveFolder, onRemoveFolder, onClearFolders }: SidebarProps) {
   const { t } = useI18n();
-  const tree = useFolderTree(IMAGE_TREE_KEY);
   const [width, setWidth] = useState(DEFAULT_W);
   const [collapsed, setCollapsed] = useState(false);
 

@@ -13,6 +13,7 @@ interface ImageCompareAreaProps {
   histogramEnabled: boolean;
   colorPickerEnabled: boolean;
   watermarkConfigs: Record<number, WatermarkConfig>;
+  treeRoots: string[];
 }
 
 interface WindowInfo {
@@ -21,7 +22,7 @@ interface WindowInfo {
   image: FileEntry | null;
 }
 
-function ImageCompareArea({ compare, histogramEnabled, colorPickerEnabled, watermarkConfigs }: ImageCompareAreaProps) {
+function ImageCompareArea({ compare, histogramEnabled, colorPickerEnabled, watermarkConfigs, treeRoots }: ImageCompareAreaProps) {
   const { t } = useI18n();
   const sharedZoom = useSharedZoom();
   const { zoomByAt, resetFit } = sharedZoom;
@@ -111,6 +112,7 @@ function ImageCompareArea({ compare, histogramEnabled, colorPickerEnabled, water
         index={i}
         folder={w.folder}
         image={w.image}
+        treeRoots={treeRoots}
         imageIndex={idx}
         totalImages={blind ? blind.total : filteredImages.get(w.folder.path)?.length ?? 0}
         sharedZoom={sharedZoom}

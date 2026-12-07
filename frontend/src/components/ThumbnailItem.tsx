@@ -34,6 +34,7 @@ function ThumbnailItem({ image, selected, onClick }: ThumbnailItemProps) {
     return (
       <div
         title={image.rel}
+        onContextMenu={(e) => e.preventDefault()}
         className={`flex flex-col h-full px-1 pt-1 pb-0.5 border-b border-[#333333] border-l-2 ${
           selected ? 'bg-[#1f3a5f] border-l-[#4a9eff]' : 'border-l-transparent'
         }`}
@@ -56,6 +57,7 @@ function ThumbnailItem({ image, selected, onClick }: ThumbnailItemProps) {
         onClick({ ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey })
       }
       title={image.rel ?? image.name}
+      onContextMenu={(e) => e.preventDefault()}
       className={`flex flex-col h-full px-1 pt-1 pb-0.5 cursor-default border-b border-[#333333] ${
         selected
           ? 'bg-[#1f3a5f] border-l-2 border-l-[#4a9eff]'

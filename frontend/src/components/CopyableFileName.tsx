@@ -4,6 +4,8 @@ import { useI18n } from '../i18n';
 
 interface CopyableFileNameProps {
   name: string;
+  /** Hover tooltip; defaults to the visible file name. */
+  title?: string;
   className?: string;
 }
 
@@ -14,7 +16,7 @@ interface CopyableFileNameProps {
  * complete name (the visible ellipsis would otherwise make plain selection
  * unreliable for very long names).
  */
-export default function CopyableFileName({ name, className = '' }: CopyableFileNameProps) {
+export default function CopyableFileName({ name, title = name, className = '' }: CopyableFileNameProps) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -38,7 +40,7 @@ export default function CopyableFileName({ name, className = '' }: CopyableFileN
 
   return (
     <span className={`group flex items-center gap-1 min-w-0 ${className}`}>
-      <span className="truncate select-text cursor-text min-w-0" title={name}>
+      <span className="truncate select-text cursor-text min-w-0" title={title}>
         {name}
       </span>
       <button

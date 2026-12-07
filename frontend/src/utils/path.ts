@@ -25,6 +25,59 @@ export function isWithinAnyRoot(path: string, roots: string[]): boolean {
   return roots.some((root) => isWithinRoot(path, root));
 }
 
+/**
+ * Return ``fullPath`` relative to ``rootPath`` without keeping the root name.
+ *
+ * e.g. root ``/data/dataset`` + path ``/data/dataset/cat/1.png`` ->
+ * ``cat/1.png``. Returns ``null`` when the file is not inside the root.
+ * Output always uses forward slashes so Windows and Linux paths look
+ * consistent.
+ */
+export function getPathRelativeToRoot(
+  fullPath: string,
+  rootPath: string,
+): string | null {
+  const full = toForwardSlashes(fullPath);
+  const root = toForwardSlashes(rootPath).replace(/\/+$/, '');
+  const fullCmp = /^[a-zA-Z]:/.test(full) ? full.toLowerCase() : full;
+  const rootCmp = /^[a-zA-Z]:/.test(root) ? root.toLowerCase() : root;
+  if (!root) return full.replace(/^\/+/, '') || null;
+  if (fullCmp === rootCmp) return null;
+  const prefix = `${rootCmp}/`;
+  if (!fullCmp.startsWith(prefix)) return null;
+  return full.slice(root.length).replace(/^\/+/, '');
+}
+
+/**
+ * Return ``fullPath`` relative to the longest matching root in ``roots``.
+ * By default the root directory name is dropped; when ``includeRootName`` is
+ * true it is kept as the first path segment (volume roots excepted).
+ */
+export function getPathRelativeToRoots(
+  fullPath: string,
+  roots: PathRoot[],
+  includeRootName = false,
+): string | null {
+  let best: string | null = null;
+  let bestRoot: string | null = null;
+  let bestLength = -1;
+  for (const root of roots) {
+    const rel = getPathRelativeToRoot(fullPath, root.path);
+    if (rel !== null && root.path.length > bestLength) {
+      best = rel;
+      bestRoot = root.path;
+      bestLength = root.path.length;
+    }
+  }
+  if (best === null || !includeRootName || bestRoot === null) return best;
+  const normalizedRoot = toForwardSlashes(bestRoot).replace(/\/+$/, '');
+  if (!normalizedRoot || normalizedRoot === '/' || /^[a-zA-Z]:$/.test(normalizedRoot)) {
+    return best;
+  }
+  const rootName = getPathName(normalizedRoot);
+  return best ? `${rootName}/${best}` : rootName;
+}
+
 function getPathName(path: string): string {
   if (!path) return '';
   if (path === '/') return '/';
