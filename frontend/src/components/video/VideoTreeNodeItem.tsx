@@ -9,6 +9,8 @@ interface VideoTreeNodeItemProps {
   onContextMenu: (e: ReactMouseEvent, node: VideoTreeNode) => void;
   onRemoveRoot?: (path: string) => void;
   onSelectVideo?: (videoPath: string) => void;
+  activePath?: string | null;
+  onActivateFolder?: (path: string) => void;
 }
 
 function VideoTreeNodeItem({
@@ -18,6 +20,8 @@ function VideoTreeNodeItem({
   onContextMenu,
   onRemoveRoot,
   onSelectVideo,
+  activePath = null,
+  onActivateFolder,
 }: VideoTreeNodeItemProps) {
   const { t } = useI18n();
   const isDir = node.isDir;
@@ -39,15 +43,20 @@ function VideoTreeNodeItem({
     if (!isDir && onSelectVideo) onSelectVideo(node.path);
   };
 
+  const active = isDir && node.path === activePath;
+
   return (
     <div>
       <div
         onContextMenu={handleContextMenu}
-        onClick={isDir ? undefined : handleVideoClick}
+        onClick={() => {
+          if (isDir) onActivateFolder?.(node.path);
+          else handleVideoClick();
+        }}
         title={node.path}
-        className={`flex items-center gap-1 h-7 pr-1 hover:bg-[#2b2b2b] select-none ${
+        className={`flex items-center gap-1 h-7 pr-1 select-none ${
           isDir ? 'cursor-default' : 'cursor-pointer'
-        }`}
+        } ${active ? 'bg-[#2b2b2b]' : 'hover:bg-[#2b2b2b]'}`}
         style={{ paddingLeft: `${indent + 4}px` }}
       >
         {isDir ? (
@@ -72,7 +81,11 @@ function VideoTreeNodeItem({
         )}
         <span
           className={`flex-1 min-w-0 truncate text-sm ${
-            isDir ? 'text-[#e0e0e0]' : 'text-[#c0c0c0] hover:text-[#e0e0e0]'
+            isDir
+              ? active
+                ? 'text-[#4a9eff]'
+                : 'text-[#e0e0e0]'
+              : 'text-[#c0c0c0] hover:text-[#e0e0e0]'
           }`}
         >
           {node.name}
@@ -101,10 +114,12 @@ function VideoTreeNodeItem({
             depth={depth + 1}
             onToggle={onToggle}
             onContextMenu={onContextMenu}
-            onRemoveRoot={onRemoveRoot}
-            onSelectVideo={onSelectVideo}
-          />
-        ))}
+             onRemoveRoot={onRemoveRoot}
+             onSelectVideo={onSelectVideo}
+             activePath={activePath}
+             onActivateFolder={onActivateFolder}
+           />
+         ))}
     </div>
   );
 }

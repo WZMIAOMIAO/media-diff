@@ -1,4 +1,9 @@
-import type { HistogramData, SelectedFolder, WatermarkConfig } from '../types';
+import type {
+  BlindEvalApi,
+  HistogramData,
+  SelectedFolder,
+  WatermarkConfig,
+} from '../types';
 
 export type { HistogramData, SelectedFolder, WatermarkConfig };
 
@@ -40,6 +45,25 @@ export interface TranscodeStatus {
   state: TranscodeState;
   progress: number;
   error?: string | null;
+}
+
+/**
+ * Common view of the video comparison stage. Folder mode and free mode both
+ * provide these fields; free mode uses each selected video path as the slot
+ * key so multiple videos from the same folder can coexist.
+ */
+export interface VideoStageApi {
+  selectedFolders: SelectedFolder[];
+  filteredVideos: Map<string, VideoEntry[]>;
+  currentVideos: Map<string, VideoEntry | null>;
+  currentVideoIndices: Map<string, number>;
+  videoInfos: Map<string, VideoInfo>;
+  nextVideo: () => boolean;
+  prevVideo: () => void;
+  blind: BlindEvalApi | null;
+  wipe: boolean;
+  allVideosReady: boolean;
+  reportTranscodeState: (slotKey: string, state: TranscodeState) => void;
 }
 
 export interface VideoTreeNode {

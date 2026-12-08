@@ -4,11 +4,23 @@ interface ToggleProps {
   color?: string;
   label?: string;
   disabled?: boolean;
+  /** Short functional description shown on hover. */
+  title?: string;
 }
 
-export default function Toggle({ checked, onChange, color = '#4a9eff', label, disabled = false }: ToggleProps) {
+export default function Toggle({
+  checked,
+  onChange,
+  color = '#4a9eff',
+  label,
+  disabled = false,
+  title,
+}: ToggleProps) {
   return (
-    <label className={`flex items-center gap-1 text-sm select-none ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}>
+    <label
+      title={title}
+      className={`flex items-center gap-1 text-sm select-none ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+    >
       <input
         type="checkbox"
         checked={checked}

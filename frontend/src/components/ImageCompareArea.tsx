@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { UseImageCompareReturn } from '../hooks/useImageCompare';
+import type { ImageStageApi } from '../hooks/useImageCompare';
 import { useSharedZoom } from '../hooks/useSharedZoom';
 import type { WatermarkConfig, SelectedFolder } from '../types';
 import type { FileEntry } from '../api';
@@ -9,11 +9,14 @@ import WipeStack from './WipeStack';
 import { useI18n } from '../i18n';
 
 interface ImageCompareAreaProps {
-  compare: UseImageCompareReturn;
+  compare: ImageStageApi;
   histogramEnabled: boolean;
   colorPickerEnabled: boolean;
   watermarkConfigs: Record<number, WatermarkConfig>;
   treeRoots: string[];
+  /** Free mode: remove the assigned image from this window. */
+  onRemoveWindow?: (index: number) => void;
+  emptyText?: string;
 }
 
 interface WindowInfo {
@@ -22,7 +25,15 @@ interface WindowInfo {
   image: FileEntry | null;
 }
 
-function ImageCompareArea({ compare, histogramEnabled, colorPickerEnabled, watermarkConfigs, treeRoots }: ImageCompareAreaProps) {
+function ImageCompareArea({
+  compare,
+  histogramEnabled,
+  colorPickerEnabled,
+  watermarkConfigs,
+  treeRoots,
+  onRemoveWindow,
+  emptyText,
+}: ImageCompareAreaProps) {
   const { t } = useI18n();
   const sharedZoom = useSharedZoom();
   const { zoomByAt, resetFit } = sharedZoom;
@@ -72,7 +83,9 @@ function ImageCompareArea({ compare, histogramEnabled, colorPickerEnabled, water
   if (selectedFolders.length === 0) {
     return (
       <main className="flex-1 min-w-0 min-h-0 flex items-center justify-center bg-[#1e1e1e]">
-        <span className="text-sm text-[#888888]">{t('compare.emptyImage')}</span>
+        <span className="text-sm text-[#888888]">
+          {emptyText ?? t('compare.emptyImage')}
+        </span>
       </main>
     );
   }
@@ -126,6 +139,11 @@ function ImageCompareArea({ compare, histogramEnabled, colorPickerEnabled, water
         wipeMode={wipe}
         wipeSide={i === 0 ? 'first' : 'second'}
         showColorReadout={!wipe || sampleSide === (i === 0 ? 'first' : 'second')}
+        onRemove={
+          onRemoveWindow && w.image
+            ? () => onRemoveWindow(w.index)
+            : undefined
+        }
         blindVote={
           blind && blindName
             ? {

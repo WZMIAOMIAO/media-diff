@@ -103,7 +103,28 @@ export interface UseImageCompareReturn {
   // 擦除模式
   wipe: boolean;
   setWipe: (active: boolean) => void;
+
+  // 自由对比模式：按窗口编号放置素材，窗口数量跟随已使用的最大编号。
+  free: boolean;
+  setFree: (active: boolean) => void;
+  freeWindows: (FileEntry | null)[];
+  assignFreeWindow: (index: number, image: FileEntry) => boolean;
+  clearFreeWindow: (index: number) => boolean;
+  clearFreeWindows: () => void;
+  freeStage: ImageStageApi;
 }
+
+/** Image stage shape shared by folder mode and free mode. */
+export type ImageStageApi = Pick<
+  UseImageCompareReturn,
+  | 'selectedFolders'
+  | 'filteredImages'
+  | 'currentIndices'
+  | 'nextImage'
+  | 'prevImage'
+  | 'blind'
+  | 'wipe'
+>;
 
 function getPathName(path: string): string {
   if (!path) return '';
@@ -158,6 +179,49 @@ export function useImageCompare(): UseImageCompareReturn {
   const blindRef = useRef<BlindRuntime | null>(null);
   const blindIndexRef = useRef(0);
   const prevModeRef = useRef<{ intersectionMode: boolean; searchQuery: string } | null>(null);
+
+  const [free, setFreeState] = useState(false);
+  const freeRef = useRef(false);
+  const setFree = useCallback((active: boolean) => {
+    freeRef.current = active;
+    setFreeState(active);
+  }, []);
+  const [freeWindows, setFreeWindows] = useState<(FileEntry | null)[]>([
+    null,
+    null,
+    null,
+    null,
+  ]);
+  const freeWindowsRef = useRef(freeWindows);
+  freeWindowsRef.current = freeWindows;
+
+  const assignFreeWindow = useCallback(
+    (index: number, image: FileEntry): boolean => {
+      if (index < 0 || index >= 4 || !image || image.missing) return false;
+      const next = freeWindowsRef.current.slice();
+      next[index] = image;
+      freeWindowsRef.current = next;
+      setFreeWindows(next);
+      return true;
+    },
+    [],
+  );
+
+  const clearFreeWindow = useCallback((index: number): boolean => {
+    const current = freeWindowsRef.current;
+    if (index < 0 || index >= 4 || current[index] === null) return false;
+    const next = current.slice();
+    next[index] = null;
+    freeWindowsRef.current = next;
+    setFreeWindows(next);
+    return true;
+  }, []);
+
+  const clearFreeWindows = useCallback(() => {
+    const next: (FileEntry | null)[] = [null, null, null, null];
+    freeWindowsRef.current = next;
+    setFreeWindows(next);
+  }, []);
 
   const selectedFolders = foldersRef.current;
   const imagesPerFolder = imagesRef.current;
@@ -440,11 +504,16 @@ export function useImageCompare(): UseImageCompareReturn {
     setTruncated(false);
     recursiveRef.current = false;
     setRecursiveModeState(false);
+    clearFreeWindows();
+    if (freeRef.current) {
+      freeRef.current = false;
+      setFreeState(false);
+    }
     evictImageCacheForFolders([]);
     evictThumbnailCacheForFolders([]);
     forceUpdate();
     return true;
-  }, [forceUpdate]);
+  }, [clearFreeWindows, forceUpdate]);
 
   const setCurrentIndex = useCallback(
     (folderPath: string, idx: number) => {
@@ -714,6 +783,56 @@ export function useImageCompare(): UseImageCompareReturn {
     };
   }
 
+  const freeWindowCount = (() => {
+    for (let i = freeWindows.length - 1; i >= 0; i--) {
+      if (freeWindows[i]) return i + 1;
+    }
+    return 0;
+  })();
+  const freeSelectedFolders = useMemo(
+    () =>
+      freeWindows.slice(0, freeWindowCount).map((image, index) => ({
+        path: `free:${index}`,
+        name: image?.name ?? t('free.emptyWindow'),
+      })),
+    [freeWindows, freeWindowCount],
+  );
+  const freeFilteredImages = useMemo(() => {
+    const map = new Map<string, FileEntry[]>();
+    for (let index = 0; index < freeWindowCount; index++) {
+      const image = freeWindows[index];
+      map.set(`free:${index}`, image ? [image] : []);
+    }
+    return map;
+  }, [freeWindows, freeWindowCount]);
+  const freeCurrentIndices = useMemo(() => {
+    const map = new Map<string, number>();
+    for (let index = 0; index < freeWindowCount; index++) {
+      map.set(`free:${index}`, 0);
+    }
+    return map;
+  }, [freeWindowCount]);
+  const freeNextImage = useCallback(() => {}, []);
+  const freePrevImage = useCallback(() => {}, []);
+  const freeStage = useMemo<ImageStageApi>(
+    () => ({
+      selectedFolders: freeSelectedFolders,
+      filteredImages: freeFilteredImages,
+      currentIndices: freeCurrentIndices,
+      nextImage: freeNextImage,
+      prevImage: freePrevImage,
+      blind: null,
+      wipe: false,
+    }),
+    [
+      freeSelectedFolders,
+      freeFilteredImages,
+      freeCurrentIndices,
+      freeNextImage,
+      freePrevImage,
+    ],
+  );
+
   return {
     selectedFolders,
     addFolder,
@@ -746,5 +865,12 @@ export function useImageCompare(): UseImageCompareReturn {
     exitAnnotation,
     wipe,
     setWipe,
+    free,
+    setFree,
+    freeWindows,
+    assignFreeWindow,
+    clearFreeWindow,
+    clearFreeWindows,
+    freeStage,
   };
 }

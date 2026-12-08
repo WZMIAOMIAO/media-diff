@@ -13,6 +13,8 @@ interface WatermarkDialogProps {
   onFillFolderNames: () => void;
   onClearTexts: () => void;
   onClose: () => void;
+  /** Label for the fill button; free video mode fills file names. */
+  fillNamesKey?: string;
 }
 
 const PRESET_COLORS = [
@@ -33,6 +35,7 @@ export default function WatermarkDialog({
   onFillFolderNames,
   onClearTexts,
   onClose,
+  fillNamesKey = 'watermark.fillNames',
 }: WatermarkDialogProps) {
   const { t } = useI18n();
   // Font size is edited as a free-form string so partial input (e.g. "1" on the
@@ -171,7 +174,7 @@ export default function WatermarkDialog({
             onClick={onFillFolderNames}
             className="px-3 py-1.5 text-xs bg-[#333333] border border-[#3c3c3c] rounded-md text-[#c0c0c0] hover:border-[#555555] hover:text-[#e0e0e0] transition-colors"
           >
-            {t('watermark.fillNames')}
+            {t(fillNamesKey)}
           </button>
           <div className="flex items-center gap-2">
             <button

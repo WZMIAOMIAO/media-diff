@@ -5,7 +5,12 @@ import {
   getVideoInfo,
   listVideos,
 } from '../../api/video';
-import type { TranscodeState, VideoEntry, VideoInfo } from '../../types/video';
+import type {
+  TranscodeState,
+  VideoEntry,
+  VideoInfo,
+  VideoStageApi,
+} from '../../types/video';
 import type {
   AnnotationApi,
   AnnotationEntry,
@@ -77,6 +82,15 @@ export interface UseVideoCompareReturn {
   // Wipe compare mode
   wipe: boolean;
   setWipe: (active: boolean) => void;
+
+  // Free compare mode: four fixed window slots filled from thumbnail menus.
+  free: boolean;
+  setFree: (active: boolean) => void;
+  freeWindows: (VideoEntry | null)[];
+  assignFreeWindow: (index: number, video: VideoEntry) => boolean;
+  clearFreeWindow: (index: number) => boolean;
+  clearFreeWindows: () => void;
+  freeStage: VideoStageApi;
 }
 
 interface BlindRuntime {
@@ -96,6 +110,10 @@ function pairKeyOf(video: { name: string; rel?: string }, recursive: boolean): s
 
 function missingEntry(key: string): VideoEntry {
   return { name: '', path: '', rel: key, missing: true };
+}
+
+function freeSlotKey(index: number): string {
+  return `free:${index}`;
 }
 
 function winListsFromData(
@@ -170,6 +188,27 @@ export function useVideoCompare(): UseVideoCompareReturn {
     wipeRef.current = active;
     setWipeState(active);
   }, []);
+
+  const [free, setFreeState] = useState(false);
+  const freeRef = useRef(false);
+  const setFree = useCallback((active: boolean) => {
+    freeRef.current = active;
+    setFreeState(active);
+  }, []);
+  const [freeWindows, setFreeWindows] = useState<(VideoEntry | null)[]>([
+    null,
+    null,
+    null,
+    null,
+  ]);
+  const freeWindowsRef = useRef(freeWindows);
+  freeWindowsRef.current = freeWindows;
+  const [freeInfoByPath, setFreeInfoByPath] = useState<Map<string, VideoInfo>>(
+    new Map(),
+  );
+  const freeInfoByPathRef = useRef(freeInfoByPath);
+  freeInfoByPathRef.current = freeInfoByPath;
+  const freeTranscodeStatesRef = useRef<Map<string, TranscodeState>>(new Map());
   const recursiveRef = useRef(recursiveMode);
   const [truncated, setTruncated] = useState(false);
 
@@ -378,6 +417,72 @@ export function useVideoCompare(): UseVideoCompareReturn {
     };
   }, [currentVideos, forceUpdate]);
 
+  // Probe free-mode assignments by video path (the same file may be placed in
+  // more than one window, so info is not keyed by the window slot).
+  useEffect(() => {
+    let cancelled = false;
+    const paths = new Set<string>();
+    for (const video of freeWindows) {
+      if (video) paths.add(video.path);
+    }
+    for (const path of paths) {
+      if (freeInfoByPathRef.current.get(path)?.path === path) continue;
+      getVideoInfo(path)
+        .then((info) => {
+          if (cancelled) return;
+          setFreeInfoByPath((previous) => {
+            const next = new Map(previous);
+            next.set(path, { ...info, path });
+            return next;
+          });
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [freeWindows]);
+
+  const assignFreeWindow = useCallback(
+    (index: number, video: VideoEntry): boolean => {
+      if (index < 0 || index >= 4 || !video || video.missing) return false;
+      const next = freeWindowsRef.current.slice();
+      next[index] = video;
+      freeWindowsRef.current = next;
+      setFreeWindows(next);
+      return true;
+    },
+    [],
+  );
+
+  const clearFreeWindow = useCallback((index: number): boolean => {
+    const current = freeWindowsRef.current;
+    if (index < 0 || index >= 4 || current[index] === null) return false;
+    const next = current.slice();
+    next[index] = null;
+    freeWindowsRef.current = next;
+    setFreeWindows(next);
+    return true;
+  }, []);
+
+  const clearFreeWindows = useCallback(() => {
+    const next: (VideoEntry | null)[] = [null, null, null, null];
+    freeWindowsRef.current = next;
+    setFreeWindows(next);
+  }, []);
+
+  const reportFreeTranscodeState = useCallback(
+    (slotKey: string, state: TranscodeState) => {
+      const index = Number(slotKey.slice('free:'.length));
+      const video = freeWindowsRef.current[index];
+      if (!video) return;
+      if (freeTranscodeStatesRef.current.get(video.path) === state) return;
+      freeTranscodeStatesRef.current.set(video.path, state);
+      forceUpdate();
+    },
+    [forceUpdate],
+  );
+
   const addFolder = useCallback(
     async (path: string) => {
       if (wipeRef.current) {
@@ -491,10 +596,15 @@ export function useVideoCompare(): UseVideoCompareReturn {
     setTruncated(false);
     recursiveRef.current = false;
     setRecursiveModeState(false);
+    clearFreeWindows();
+    if (freeRef.current) {
+      freeRef.current = false;
+      setFreeState(false);
+    }
     evictVideoThumbnailCacheForFolders([]);
     forceUpdate();
     return true;
-  }, [forceUpdate]);
+  }, [clearFreeWindows, forceUpdate]);
 
   const setCurrentVideoIndex = useCallback(
     (folderPath: string, idx: number) => {
@@ -822,6 +932,99 @@ export function useVideoCompare(): UseVideoCompareReturn {
     return true;
   })();
 
+  const freeWindowCount = (() => {
+    for (let i = freeWindows.length - 1; i >= 0; i--) {
+      if (freeWindows[i]) return i + 1;
+    }
+    return 0;
+  })();
+
+  const freeSelectedFolders = useMemo(
+    () =>
+      freeWindows.slice(0, freeWindowCount).map((video, index) => ({
+        path: freeSlotKey(index),
+        name: video?.name ?? t('free.emptyWindow'),
+      })),
+    [freeWindows, freeWindowCount],
+  );
+  const freeFilteredVideos = useMemo(() => {
+    const map = new Map<string, VideoEntry[]>();
+    for (let index = 0; index < freeWindowCount; index++) {
+      const video = freeWindows[index];
+      map.set(freeSlotKey(index), video ? [video] : []);
+    }
+    return map;
+  }, [freeWindows, freeWindowCount]);
+  const freeCurrentVideos = useMemo(() => {
+    const map = new Map<string, VideoEntry | null>();
+    for (let index = 0; index < freeWindowCount; index++) {
+      map.set(freeSlotKey(index), freeWindows[index]);
+    }
+    return map;
+  }, [freeWindows, freeWindowCount]);
+  const freeCurrentIndices = useMemo(() => {
+    const map = new Map<string, number>();
+    for (let index = 0; index < freeWindowCount; index++) {
+      map.set(freeSlotKey(index), 0);
+    }
+    return map;
+  }, [freeWindowCount]);
+  const freeStageVideoInfos = useMemo(() => {
+    const map = new Map<string, VideoInfo>();
+    for (let index = 0; index < freeWindowCount; index++) {
+      const video = freeWindows[index];
+      if (!video) continue;
+      const info = freeInfoByPath.get(video.path);
+      if (info) map.set(freeSlotKey(index), info);
+    }
+    return map;
+  }, [freeWindows, freeWindowCount, freeInfoByPath]);
+
+  const freeAllVideosReady = (() => {
+    if (freeWindowCount === 0) return false;
+    for (let index = 0; index < freeWindowCount; index++) {
+      const video = freeWindows[index];
+      if (!video) continue;
+      const info = freeInfoByPath.get(video.path);
+      if (!info) return false;
+      if (info.browser_playable === false) {
+        const state = freeTranscodeStatesRef.current.get(video.path);
+        if (state !== 'done' && state !== 'not_needed') return false;
+      }
+    }
+    return true;
+  })();
+
+  const freeNextVideo = useCallback(() => false, []);
+  const freePrevVideo = useCallback(() => {}, []);
+
+  const freeStage = useMemo<VideoStageApi>(
+    () => ({
+      selectedFolders: freeSelectedFolders,
+      filteredVideos: freeFilteredVideos,
+      currentVideos: freeCurrentVideos,
+      currentVideoIndices: freeCurrentIndices,
+      videoInfos: freeStageVideoInfos,
+      nextVideo: freeNextVideo,
+      prevVideo: freePrevVideo,
+      blind: null,
+      wipe: false,
+      allVideosReady: freeAllVideosReady,
+      reportTranscodeState: reportFreeTranscodeState,
+    }),
+    [
+      freeSelectedFolders,
+      freeFilteredVideos,
+      freeCurrentVideos,
+      freeCurrentIndices,
+      freeStageVideoInfos,
+      freeAllVideosReady,
+      reportFreeTranscodeState,
+      freeNextVideo,
+      freePrevVideo,
+    ],
+  );
+
   return {
     selectedFolders,
     addFolder,
@@ -859,5 +1062,12 @@ export function useVideoCompare(): UseVideoCompareReturn {
     exitAnnotation,
     wipe,
     setWipe,
+    free,
+    setFree,
+    freeWindows,
+    assignFreeWindow,
+    clearFreeWindow,
+    clearFreeWindows,
+    freeStage,
   };
 }

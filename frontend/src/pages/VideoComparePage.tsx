@@ -16,7 +16,10 @@ import { useVideoCompare } from '../hooks/video/useVideoCompare';
 import { useVideoPlayer } from '../hooks/video/useVideoPlayer';
 import { useVideoFolderTree } from '../hooks/video/useVideoFolderTree';
 import { useWatermark } from '../hooks/useWatermark';
-import { VIDEO_WATERMARK_KEY } from '../utils/watermarkStorage';
+import {
+  FREE_VIDEO_WATERMARK_KEY,
+  VIDEO_WATERMARK_KEY,
+} from '../utils/watermarkStorage';
 import { VIDEO_TREE_KEY } from '../utils/treeStorage';
 import { showAlert, showConfirm } from '../dialog/store';
 
@@ -25,16 +28,19 @@ export default function VideoComparePage() {
   const compare = useVideoCompare();
   const tree = useVideoFolderTree(VIDEO_TREE_KEY);
   const treeRoots = tree.roots.map((root) => root.path);
+  const stage = compare.free ? compare.freeStage : compare;
   const player = useVideoPlayer({
-    selectedFolders: compare.selectedFolders,
-    currentVideos: compare.currentVideos,
-    videoInfos: compare.videoInfos,
+    selectedFolders: stage.selectedFolders,
+    currentVideos: stage.currentVideos,
+    videoInfos: stage.videoInfos,
     onAutoNext: compare.nextVideo,
-    canPlay: compare.allVideosReady,
+    canPlay: stage.allVideosReady,
   });
   const [histogramEnabled, setHistogramEnabled] = useState(false);
   const [colorPickerEnabled, setColorPickerEnabled] = useState(false);
   const watermark = useWatermark(VIDEO_WATERMARK_KEY, false);
+  const freeWatermark = useWatermark(FREE_VIDEO_WATERMARK_KEY, false);
+  const activeWatermark = compare.free ? freeWatermark : watermark;
   const [watermarkDialogOpen, setWatermarkDialogOpen] = useState(false);
   const [blindSetupOpen, setBlindSetupOpen] = useState(false);
   const [blindInfoOpen, setBlindInfoOpen] = useState(false);
@@ -69,6 +75,10 @@ export default function VideoComparePage() {
   }, [player.isPlaying, colorPickerEnabled]);
 
   const handleBlindToggle = async () => {
+    if (compare.free) {
+      void showAlert(t('free.exitFirst'));
+      return;
+    }
     if (compare.wipe) {
       void showAlert(t('wipe.exitFirst'));
       return;
@@ -96,6 +106,10 @@ export default function VideoComparePage() {
   };
 
   const handleAnnotationToggle = () => {
+    if (compare.free) {
+      void showAlert(t('free.exitFirst'));
+      return;
+    }
     if (compare.wipe) {
       void showAlert(t('wipe.exitFirst'));
       return;
@@ -127,6 +141,10 @@ export default function VideoComparePage() {
       compare.setWipe(false);
       return;
     }
+    if (compare.free) {
+      void showAlert(t('free.exitFirst'));
+      return;
+    }
     if (compare.annotation || compare.blind) {
       void showAlert(t('wipe.exitOtherFirst'));
       return;
@@ -140,6 +158,26 @@ export default function VideoComparePage() {
     compare.setWipe(true);
   };
 
+  const handleFreeToggle = () => {
+    if (compare.free) {
+      player.pause();
+      compare.setFree(false);
+      return;
+    }
+    if (compare.wipe || compare.annotation || compare.blind) {
+      void showAlert(t('free.exitOtherFirst'));
+      return;
+    }
+    if (compare.selectedFolders.length === 0) {
+      void showAlert(t('free.needFolders'));
+      return;
+    }
+    player.pause();
+    player.setAutoNext(false);
+    setWatermarkDialogOpen(false);
+    compare.setFree(true);
+  };
+
   const handleMoveFolder = (from: number, to: number) => {
     if (compare.moveFolder(from, to)) watermark.reorder(from, to);
   };
@@ -150,7 +188,14 @@ export default function VideoComparePage() {
   };
 
   const handleClearFolders = () => {
-    if (compare.clearFolders()) watermark.clearTexts();
+    if (compare.clearFolders()) {
+      watermark.clearTexts();
+      freeWatermark.clearTexts();
+    }
+  };
+
+  const handleRemoveFreeWindow = (index: number) => {
+    if (compare.clearFreeWindow(index)) freeWatermark.clearAt(index);
   };
 
   return (
@@ -168,6 +213,8 @@ export default function VideoComparePage() {
         onBlindToggle={handleBlindToggle}
         wipeActive={compare.wipe}
         onWipeToggle={handleWipeToggle}
+        freeActive={compare.free}
+        onFreeToggle={handleFreeToggle}
       />
       <div className="flex-1 flex min-h-0">
         <VideoSidebar
@@ -180,12 +227,16 @@ export default function VideoComparePage() {
         <VideoThumbnailPanel compare={compare} />
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <VideoCompareArea
-            compare={compare}
+            compare={stage}
             player={player}
             histogramEnabled={histogramEnabled}
             colorPickerEnabled={colorPickerEnabled}
-            watermarkConfigs={watermark.configs}
+            watermarkConfigs={activeWatermark.configs}
             treeRoots={treeRoots}
+            showAutoNext={!compare.free}
+            allowVideoSwitch={!compare.free}
+            emptyText={compare.free ? t('free.emptyStage') : undefined}
+            onRemoveWindow={compare.free ? handleRemoveFreeWindow : undefined}
           />
           {compare.annotation && (
             <AnnotationBar
@@ -204,14 +255,19 @@ export default function VideoComparePage() {
       )}
       {watermarkDialogOpen && (
         <WatermarkDialog
-          folders={compare.selectedFolders}
-          style={watermark.style}
-          onStyleChange={watermark.setStyle}
-          texts={watermark.texts}
-          onTextChange={watermark.setText}
-          onFillFolderNames={() => watermark.fillFolderNames(compare.selectedFolders)}
-          onClearTexts={watermark.clearTexts}
+          folders={stage.selectedFolders}
+          style={activeWatermark.style}
+          onStyleChange={activeWatermark.setStyle}
+          texts={activeWatermark.texts}
+          onTextChange={activeWatermark.setText}
+          onFillFolderNames={() =>
+            activeWatermark.fillFolderNames(stage.selectedFolders)
+          }
+          onClearTexts={activeWatermark.clearTexts}
           onClose={() => setWatermarkDialogOpen(false)}
+          fillNamesKey={
+            compare.free ? 'watermark.fillVideoNames' : 'watermark.fillNames'
+          }
         />
       )}
       {blindSetupOpen && (

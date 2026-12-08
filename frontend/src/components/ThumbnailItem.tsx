@@ -7,9 +7,15 @@ interface ThumbnailItemProps {
   image: FileEntry;
   selected: boolean;
   onClick: (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => void;
+  onContextMenu?: (image: FileEntry, x: number, y: number) => void;
 }
 
-function ThumbnailItem({ image, selected, onClick }: ThumbnailItemProps) {
+function ThumbnailItem({
+  image,
+  selected,
+  onClick,
+  onContextMenu,
+}: ThumbnailItemProps) {
   const { t } = useI18n();
   const [url, setUrl] = useState<string | null>(null);
 
@@ -57,7 +63,11 @@ function ThumbnailItem({ image, selected, onClick }: ThumbnailItemProps) {
         onClick({ ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey })
       }
       title={image.rel ?? image.name}
-      onContextMenu={(e) => e.preventDefault()}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onContextMenu?.(image, e.clientX, e.clientY);
+      }}
       className={`flex flex-col h-full px-1 pt-1 pb-0.5 cursor-default border-b border-[#333333] ${
         selected
           ? 'bg-[#1f3a5f] border-l-2 border-l-[#4a9eff]'

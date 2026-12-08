@@ -8,6 +8,7 @@ interface PlayerBarProps {
   mainFps: number;
   /** Disables starting playback while a video still needs transcoding. */
   playDisabled: boolean;
+  showAutoNext?: boolean;
 }
 
 function formatTime(frame: number, fps: number): string {
@@ -47,7 +48,7 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
-function PlayerBar({ player, mainFps, playDisabled }: PlayerBarProps) {
+function PlayerBar({ player, mainFps, playDisabled, showAutoNext = true }: PlayerBarProps) {
   const { t } = useI18n();
   const { isPlaying, currentFrame, baseFrameCount, speed, loop, autoNext, muted } = player;
   const max = Math.max(1, baseFrameCount);
@@ -143,14 +144,16 @@ function PlayerBar({ player, mainFps, playDisabled }: PlayerBarProps) {
         <Toggle checked={loop} onChange={player.setLoop} color="#4a9eff" label={t('player.loop')} />
       </div>
 
-      <div className="shrink-0">
-        <Toggle
-          checked={autoNext}
-          onChange={player.setAutoNext}
-          color="#4a9eff"
-          label={t('player.autoNext')}
-        />
-      </div>
+      {showAutoNext && (
+        <div className="shrink-0">
+          <Toggle
+            checked={autoNext}
+            onChange={player.setAutoNext}
+            color="#4a9eff"
+            label={t('player.autoNext')}
+          />
+        </div>
+      )}
 
       <button
         type="button"

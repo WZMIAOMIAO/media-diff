@@ -68,3 +68,5 @@ export function saveWatermarkStyle(key: string, style: WatermarkStyle): void {
 
 export const IMAGE_WATERMARK_KEY = 'media-diff:watermark:image';
 export const VIDEO_WATERMARK_KEY = 'media-diff:watermark:video';
+export const FREE_VIDEO_WATERMARK_KEY = 'media-diff:watermark:free-video';
+export const FREE_IMAGE_WATERMARK_KEY = 'media-diff:watermark:free-image';

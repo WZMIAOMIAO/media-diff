@@ -64,6 +64,8 @@ interface ImageWindowProps {
   wipeMode?: boolean;
   wipeSide?: 'first' | 'second';
   showColorReadout?: boolean;
+  /** Free mode: remove this window's assigned image. */
+  onRemove?: () => void;
 }
 
 export default function ImageWindow({
@@ -85,6 +87,7 @@ export default function ImageWindow({
   wipeMode = false,
   wipeSide = 'first',
   showColorReadout = true,
+  onRemove,
 }: ImageWindowProps) {
   const { t } = useI18n();
   const wipeInfoSlot = useWipeInfoSlot(wipeSide);
@@ -337,7 +340,7 @@ export default function ImageWindow({
   const panTransform = `translate(${panX}px, ${panY}px)`;
   const pickerVersion = `${zoom},${panX},${panY},${imageUrl ?? ''}`;
   const imageRelativePath = image
-    ?       getPathRelativeToRoots(
+    ? getPathRelativeToRoots(
         image.path,
         treeRoots.map((path) => ({ path })),
         true,
@@ -378,6 +381,20 @@ export default function ImageWindow({
         onOverlayStart={(path) => setOverlayPath(path)}
         onOverlayEnd={() => setOverlayPath(null)}
       />
+      {!wipeMode && image && onRemove && (
+        <button
+          type="button"
+          title={t('free.removeWindow')}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          className="shrink-0 px-1 text-base leading-none text-[#888888] hover:text-[#ef4444]"
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 
@@ -416,7 +433,9 @@ export default function ImageWindow({
           if (colorPickerEnabled) onSample(null);
         }}
       >
-        {loadError ? (
+        {!image ? (
+          <span className="text-sm text-[#888888]">{t('window.noImage')}</span>
+        ) : loadError ? (
           <span className="text-sm text-[#ef4444]">{t('window.imageLoadFailed')}</span>
         ) : imageUrl ? (
           <>

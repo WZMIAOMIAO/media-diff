@@ -11,8 +11,11 @@ import VideoTreeNodeItem from './VideoTreeNodeItem';
 
 interface VideoFolderTreeProps {
   tree: VideoFolderTreeApi;
-  onAddToCompare: (path: string) => void;
+  onAddToCompare?: (path: string) => void;
   onSelectVideo?: (videoPath: string) => void;
+  /** Folder currently driving the free-mode candidate list. */
+  activePath?: string | null;
+  onActivateFolder?: (path: string) => void;
 }
 
 interface ContextMenuState {
@@ -51,7 +54,13 @@ function getParentPath(path: string): string {
   return trimmed.substring(0, idx);
 }
 
-function VideoFolderTree({ tree, onAddToCompare, onSelectVideo }: VideoFolderTreeProps) {
+function VideoFolderTree({
+  tree,
+  onAddToCompare,
+  onSelectVideo,
+  activePath = null,
+  onActivateFolder,
+}: VideoFolderTreeProps) {
   const { t } = useI18n();
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
@@ -81,7 +90,7 @@ function VideoFolderTree({ tree, onAddToCompare, onSelectVideo }: VideoFolderTre
     // For video file nodes, folder-level actions target the containing folder.
     const folderPath = node.isDir ? node.path : getParentPath(node.path);
     if (item === 'add') {
-      void onAddToCompare(folderPath);
+      if (onAddToCompare) void onAddToCompare(folderPath);
     } else if (item === 'refresh') {
       void tree.refreshNode(folderPath);
     } else if (item === 'download') {
@@ -99,6 +108,10 @@ function VideoFolderTree({ tree, onAddToCompare, onSelectVideo }: VideoFolderTre
     }
   };
 
+  const menuItems = onAddToCompare
+    ? MENU_ITEMS
+    : MENU_ITEMS.filter((item) => item !== 'add');
+
   return (
     <div className="flex-1 min-h-0 overflow-auto py-1">
       {tree.roots.length === 0 ? (
@@ -115,13 +128,15 @@ function VideoFolderTree({ tree, onAddToCompare, onSelectVideo }: VideoFolderTre
             onContextMenu={handleContextMenu}
             onRemoveRoot={tree.removeRoot}
             onSelectVideo={onSelectVideo}
+            activePath={activePath}
+            onActivateFolder={onActivateFolder}
           />
         ))
       )}
 
       {contextMenu && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y}>
-          {MENU_ITEMS.map((item) => (
+          {menuItems.map((item) => (
             <div
               key={item}
               title={

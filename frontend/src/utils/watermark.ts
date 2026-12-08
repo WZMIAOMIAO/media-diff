@@ -21,6 +21,14 @@ export function watermarkTextStyle(
     color,
     fontSize: `${fontSize}px`,
     paddingTop: '4px',
+    // Absolute positioning with left:50% otherwise shrinks the text box to the
+    // remaining half width. Size to the content, cap at the real container
+    // width, and only ellipsize if it genuinely cannot fit.
+    width: 'max-content',
+    maxWidth: 'calc(100% - 8px)',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
   };
   if (outline) {
     const w = Math.max(1, Math.round(fontSize / 28));

@@ -1,7 +1,9 @@
-import { useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import type { UseVideoCompareReturn } from '../../hooks/video/useVideoCompare';
 import VideoThumbnailColumn from './VideoThumbnailColumn';
 import Toggle from '../Toggle';
+import ContextMenu from '../ContextMenu';
+import type { VideoEntry } from '../../types/video';
 import { useI18n } from '../../i18n';
 
 interface VideoThumbnailPanelProps {
@@ -12,11 +14,37 @@ const MIN_W = 220;
 const MAX_W = 800;
 const DEFAULT_W = 300;
 
+interface ContextMenuState {
+  x: number;
+  y: number;
+  video: VideoEntry;
+}
+
 function VideoThumbnailPanel({ compare }: VideoThumbnailPanelProps) {
   const { t } = useI18n();
   const [width, setWidth] = useState(DEFAULT_W);
   const [collapsed, setCollapsed] = useState(false);
   const [searchInput, setSearchInput] = useState('');
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+
+  useEffect(() => {
+    if (!compare.free) setContextMenu(null);
+  }, [compare.free]);
+
+  useEffect(() => {
+    if (!contextMenu) return;
+    const close = () => setContextMenu(null);
+    window.addEventListener('click', close);
+    window.addEventListener('contextmenu', close);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      window.removeEventListener('click', close);
+      window.removeEventListener('contextmenu', close);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [contextMenu]);
 
   const applySearch = () => compare.setSearchQuery(searchInput.trim());
   const clearSearch = () => {
@@ -129,6 +157,12 @@ function VideoThumbnailPanel({ compare }: VideoThumbnailPanelProps) {
         </div>
       )}
 
+      {compare.free && (
+        <div className="px-2 py-1 text-xs text-[#4a9eff] border-b border-[#3c3c3c]">
+          {t('free.thumbnailHint')}
+        </div>
+      )}
+
       <div className="flex-1 min-h-0 flex">
         {compare.selectedFolders.length === 0 ? (
           <div className="flex-1 flex items-center justify-center text-sm text-[#888888]">
@@ -148,6 +182,9 @@ function VideoThumbnailPanel({ compare }: VideoThumbnailPanelProps) {
                 alignNonce={compare.alignNonce}
                 alignSourcePath={compare.alignSourcePath}
                 alignOffset={compare.alignOffset}
+                onContextMenu={(video, x, y) => {
+                  if (compare.free) setContextMenu({ x, y, video });
+                }}
                 onSelect={(idx, e, topInViewport) => {
                   // Ctrl/Cmd or Shift: align every window to the same video
                   // (and line up the preview columns).
@@ -166,6 +203,23 @@ function VideoThumbnailPanel({ compare }: VideoThumbnailPanelProps) {
           })
         )}
       </div>
+
+      {contextMenu && compare.free && (
+        <ContextMenu x={contextMenu.x} y={contextMenu.y}>
+          {[0, 1, 2, 3].map((index) => (
+            <div
+              key={index}
+              className="px-3 py-1.5 text-sm text-[#e0e0e0] hover:bg-[#3c3c3c] cursor-default"
+              onClick={() => {
+                compare.assignFreeWindow(index, contextMenu.video);
+                setContextMenu(null);
+              }}
+            >
+              {t('free.addToWindow', { n: index + 1 })}
+            </div>
+          ))}
+        </ContextMenu>
+      )}
 
       <div
         onMouseDown={startResize}

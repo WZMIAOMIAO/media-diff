@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 > All code in this project was developed by GLM5.2 and DeepseekV4.1Flash.
 
-A browser-based image and video comparison / annotation / blind-review tool that can be deployed locally or remotely. It supports single, dual, triple, and quad image views, synchronized zoom and pan, histogram overlays, frame-by-frame video comparison (synchronized playback plus paused-frame extraction for pixel-level inspection), and a two-folder wipe mode for images and videos.
+A browser-based image and video comparison / annotation / blind-review tool that can be deployed locally or remotely. It supports single, dual, triple, and quad image views, synchronized zoom and pan, histogram overlays, frame-by-frame video comparison (synchronized playback plus paused-frame extraction for pixel-level inspection), and a two-folder wipe mode for images and videos, plus free image/video comparison modes toggled from the toolbar: right-click a thumbnail to place it into window 1-4; the number of visible windows follows the highest window you use, and closing a window shrinks the layout to the remaining highest slot.
 
 The frontend build is shipped inside the Python package, so a single command is enough after installation — **Node.js is not required**. You can also deploy it to a server with `--host 0.0.0.0` for remote access (see [Remote deployment](#remote-deployment)).
 

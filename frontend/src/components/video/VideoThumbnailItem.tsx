@@ -9,9 +9,16 @@ interface VideoThumbnailItemProps {
   /** True while the column is scrolling: defer expensive extraction until idle. */
   loadPaused?: boolean;
   onClick: (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => void;
+  onContextMenu?: (video: VideoEntry, x: number, y: number) => void;
 }
 
-function VideoThumbnailItem({ video, selected, loadPaused = false, onClick }: VideoThumbnailItemProps) {
+function VideoThumbnailItem({
+  video,
+  selected,
+  loadPaused = false,
+  onClick,
+  onContextMenu,
+}: VideoThumbnailItemProps) {
   const { t } = useI18n();
   const [url, setUrl] = useState<string | null>(null);
   // Path whose blob URL is currently in ``url`` (null when not loaded). Letting
@@ -76,7 +83,11 @@ function VideoThumbnailItem({ video, selected, loadPaused = false, onClick }: Vi
         onClick({ ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey })
       }
       title={video.rel ?? video.name}
-      onContextMenu={(e) => e.preventDefault()}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onContextMenu?.(video, e.clientX, e.clientY);
+      }}
       className={`flex flex-col h-full px-1 pt-1 pb-0.5 cursor-default border-b border-[#333333] ${
         selected
           ? 'bg-[#1f3a5f] border-l-2 border-l-[#4a9eff]'

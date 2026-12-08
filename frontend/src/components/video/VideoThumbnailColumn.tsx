@@ -20,6 +20,7 @@ interface VideoThumbnailColumnProps {
     e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean },
     topInViewport: number,
   ) => void;
+  onContextMenu?: (video: VideoEntry, x: number, y: number) => void;
 }
 
 const ITEM_HEIGHT = 220;
@@ -39,6 +40,7 @@ function VideoThumbnailColumn({
   alignSourcePath,
   alignOffset,
   onSelect,
+  onContextMenu,
 }: VideoThumbnailColumnProps) {
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -165,6 +167,7 @@ function VideoThumbnailColumn({
                     selected={idx === currentIndex}
                     loadPaused={scrolling}
                     onClick={(e) => onSelect(idx, e, idx * ITEM_HEIGHT - scrollTop)}
+                    onContextMenu={onContextMenu}
                   />
                 </div>
               );

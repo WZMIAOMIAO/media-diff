@@ -26,6 +26,13 @@ export const zh: Dict = {
   'nav.annotation': '标注模式',
   'nav.blind': '盲评模式',
   'nav.wipe': '擦除模式',
+  'nav.free': '自由对比',
+  'nav.watermarkTip': '设置每个窗口的水印文字、颜色和字号',
+  'nav.histogramTip': '显示当前图片或视频帧的 RGB 直方图与三通道均值',
+  'nav.freeTip': '开启后右键缩略图，将素材放入指定窗口自由组合对比',
+  'nav.wipeTip': '用可拖动分割线左右对比两个素材（需正好两个对比目录）',
+  'nav.annotationTip': '打开标注面板，记录问题与对比结果并保存',
+  'nav.blindTip': '隐藏目录来源，按分组打乱素材进行盲评投票',
   'nav.imageMode': '图像模式',
   'nav.videoMode': '视频模式',
   'nav.switchMode': '切换模式',
@@ -97,6 +104,16 @@ export const zh: Dict = {
   'column.emptyVideo': '当前目录下未找到视频',
   'item.noCounterpart': '无对应文件',
 
+  // free compare
+  'free.exitFirst': '请先退出自由对比模式',
+  'free.exitOtherFirst': '请先退出擦除、标注或盲评模式，再开启自由对比',
+  'free.needFolders': '自由对比需要至少添加一个对比目录',
+  'free.thumbnailHint': '自由对比：右键缩略图添加到指定窗口',
+  'free.addToWindow': '添加到窗口 {n}',
+  'free.emptyWindow': '未分配素材',
+  'free.emptyStage': '右键缩略图将素材添加到窗口',
+  'free.removeWindow': '从窗口移除',
+
   // window / compare area
   'window.noImage': '无图片',
   'window.noVideo': '无视频',
@@ -155,6 +172,8 @@ export const zh: Dict = {
   'watermark.window': '窗口{n}',
   'watermark.placeholder': '输入水印文字',
   'watermark.fillNames': '填充文件夹名',
+  'watermark.fillVideoNames': '填充视频名',
+  'watermark.fillImageNames': '填充图片名',
   'watermark.clearAll': '清除全部',
 
   // blind eval
@@ -300,6 +319,13 @@ export const en: Dict = {
   'nav.annotation': 'Annotation',
   'nav.blind': 'Blind Review',
   'nav.wipe': 'Wipe Mode',
+  'nav.free': 'Free Compare',
+  'nav.watermarkTip': 'Set each window’s watermark text, color, and font size',
+  'nav.histogramTip': 'Show the RGB histogram and channel means for the current image or frame',
+  'nav.freeTip': 'Right-click thumbnails to place clips into specific windows for free comparison',
+  'nav.wipeTip': 'Compare two clips with a draggable divider (requires exactly two folders)',
+  'nav.annotationTip': 'Open the annotation panel to record questions and comparison results',
+  'nav.blindTip': 'Hide folder sources, shuffle materials, and vote in blind review',
   'nav.imageMode': 'Image',
   'nav.videoMode': 'Video',
   'nav.switchMode': 'Switch mode',
@@ -377,6 +403,17 @@ export const en: Dict = {
   'column.emptyVideo': 'No videos found in this folder',
   'item.noCounterpart': 'No counterpart',
 
+  // free compare
+  'free.exitFirst': 'Please exit Free Compare mode first',
+  'free.exitOtherFirst':
+    'Please exit Wipe, Annotation, or Blind Review first, then enable Free Compare',
+  'free.needFolders': 'Free Compare needs at least one comparison folder',
+  'free.thumbnailHint': 'Free Compare: right-click a thumbnail to place it in a window',
+  'free.addToWindow': 'Add to window {n}',
+  'free.emptyWindow': 'No clip assigned',
+  'free.emptyStage': 'Right-click a thumbnail to add it to a window',
+  'free.removeWindow': 'Remove from window',
+
   // window / compare area
   'window.noImage': 'No image',
   'window.noVideo': 'No video',
@@ -435,6 +472,8 @@ export const en: Dict = {
   'watermark.window': 'Window {n}',
   'watermark.placeholder': 'Watermark text',
   'watermark.fillNames': 'Fill folder names',
+  'watermark.fillVideoNames': 'Fill video names',
+  'watermark.fillImageNames': 'Fill image names',
   'watermark.clearAll': 'Clear all',
 
   // blind eval

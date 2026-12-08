@@ -16,7 +16,10 @@ import { useImageCompare } from '../hooks/useImageCompare';
 import { useImagePrefetch } from '../hooks/useImagePrefetch';
 import { useFolderTree } from '../hooks/useFolderTree';
 import { useWatermark } from '../hooks/useWatermark';
-import { IMAGE_WATERMARK_KEY } from '../utils/watermarkStorage';
+import {
+  FREE_IMAGE_WATERMARK_KEY,
+  IMAGE_WATERMARK_KEY,
+} from '../utils/watermarkStorage';
 import { IMAGE_TREE_KEY } from '../utils/treeStorage';
 import { showAlert, showConfirm } from '../dialog/store';
 
@@ -25,9 +28,12 @@ export default function ImageComparePage() {
   const compare = useImageCompare();
   const tree = useFolderTree(IMAGE_TREE_KEY);
   const treeRoots = tree.roots.map((root) => root.path);
+  const stage = compare.free ? compare.freeStage : compare;
   const [histogramEnabled, setHistogramEnabled] = useState(false);
   const [colorPickerEnabled, setColorPickerEnabled] = useState(false);
   const watermark = useWatermark(IMAGE_WATERMARK_KEY, false);
+  const freeWatermark = useWatermark(FREE_IMAGE_WATERMARK_KEY, false);
+  const activeWatermark = compare.free ? freeWatermark : watermark;
   const [watermarkDialogOpen, setWatermarkDialogOpen] = useState(false);
   const [blindSetupOpen, setBlindSetupOpen] = useState(false);
   const [blindInfoOpen, setBlindInfoOpen] = useState(false);
@@ -35,7 +41,7 @@ export default function ImageComparePage() {
   const [annotationSetupOpen, setAnnotationSetupOpen] = useState(false);
   const [annotationInfoOpen, setAnnotationInfoOpen] = useState(false);
 
-  useImagePrefetch(compare);
+  useImagePrefetch(stage);
 
   useEffect(() => {
     document.title = `${t('brand.name')} · ${t('brand.image')}`;
@@ -56,6 +62,10 @@ export default function ImageComparePage() {
   }, [colorPickerEnabled]);
 
   const handleBlindToggle = async () => {
+    if (compare.free) {
+      void showAlert(t('free.exitFirst'));
+      return;
+    }
     if (compare.wipe) {
       void showAlert(t('wipe.exitFirst'));
       return;
@@ -82,6 +92,10 @@ export default function ImageComparePage() {
   };
 
   const handleAnnotationToggle = () => {
+    if (compare.free) {
+      void showAlert(t('free.exitFirst'));
+      return;
+    }
     if (compare.wipe) {
       void showAlert(t('wipe.exitFirst'));
       return;
@@ -111,6 +125,10 @@ export default function ImageComparePage() {
       compare.setWipe(false);
       return;
     }
+    if (compare.free) {
+      void showAlert(t('free.exitFirst'));
+      return;
+    }
     if (compare.annotation || compare.blind) {
       void showAlert(t('wipe.exitOtherFirst'));
       return;
@@ -123,6 +141,23 @@ export default function ImageComparePage() {
     compare.setWipe(true);
   };
 
+  const handleFreeToggle = () => {
+    if (compare.free) {
+      compare.setFree(false);
+      return;
+    }
+    if (compare.wipe || compare.annotation || compare.blind) {
+      void showAlert(t('free.exitOtherFirst'));
+      return;
+    }
+    if (compare.selectedFolders.length === 0) {
+      void showAlert(t('free.needFolders'));
+      return;
+    }
+    setWatermarkDialogOpen(false);
+    compare.setFree(true);
+  };
+
   const handleMoveFolder = (from: number, to: number) => {
     if (compare.moveFolder(from, to)) watermark.reorder(from, to);
   };
@@ -133,7 +168,14 @@ export default function ImageComparePage() {
   };
 
   const handleClearFolders = () => {
-    if (compare.clearFolders()) watermark.clearTexts();
+    if (compare.clearFolders()) {
+      watermark.clearTexts();
+      freeWatermark.clearTexts();
+    }
+  };
+
+  const handleRemoveFreeWindow = (index: number) => {
+    if (compare.clearFreeWindow(index)) freeWatermark.clearAt(index);
   };
 
   return (
@@ -150,6 +192,8 @@ export default function ImageComparePage() {
         onBlindToggle={handleBlindToggle}
         wipeActive={compare.wipe}
         onWipeToggle={handleWipeToggle}
+        freeActive={compare.free}
+        onFreeToggle={handleFreeToggle}
       />
       <div className="flex-1 flex min-h-0">
         <Sidebar
@@ -162,11 +206,13 @@ export default function ImageComparePage() {
         <ThumbnailPanel compare={compare} />
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <ImageCompareArea
-            compare={compare}
+            compare={stage}
             histogramEnabled={histogramEnabled}
             colorPickerEnabled={colorPickerEnabled}
-            watermarkConfigs={watermark.configs}
+            watermarkConfigs={activeWatermark.configs}
             treeRoots={treeRoots}
+            onRemoveWindow={compare.free ? handleRemoveFreeWindow : undefined}
+            emptyText={compare.free ? t('free.emptyStage') : undefined}
           />
           {compare.annotation && (
             <AnnotationBar
@@ -185,14 +231,19 @@ export default function ImageComparePage() {
       )}
       {watermarkDialogOpen && (
         <WatermarkDialog
-          folders={compare.selectedFolders}
-          style={watermark.style}
-          onStyleChange={watermark.setStyle}
-          texts={watermark.texts}
-          onTextChange={watermark.setText}
-          onFillFolderNames={() => watermark.fillFolderNames(compare.selectedFolders)}
-          onClearTexts={watermark.clearTexts}
+          folders={stage.selectedFolders}
+          style={activeWatermark.style}
+          onStyleChange={activeWatermark.setStyle}
+          texts={activeWatermark.texts}
+          onTextChange={activeWatermark.setText}
+          onFillFolderNames={() =>
+            activeWatermark.fillFolderNames(stage.selectedFolders)
+          }
+          onClearTexts={activeWatermark.clearTexts}
           onClose={() => setWatermarkDialogOpen(false)}
+          fillNamesKey={
+            compare.free ? 'watermark.fillImageNames' : 'watermark.fillNames'
+          }
         />
       )}
       {blindSetupOpen && (

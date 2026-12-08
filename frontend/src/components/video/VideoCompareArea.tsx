@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { UseVideoCompareReturn } from '../../hooks/video/useVideoCompare';
 import type { VideoPlayerApi } from '../../hooks/video/useVideoPlayer';
 import { useSharedZoom } from '../../hooks/useSharedZoom';
 import { clearFramesForOtherPaths, setPinnedFrames } from '../../api/video';
 import { sharedToOwnFrame } from '../../utils/frame';
 import type { WatermarkConfig } from '../../types';
-import type { VideoEntry } from '../../types/video';
+import type { VideoEntry, VideoStageApi } from '../../types/video';
 import type { SamplePos } from '../ColorReadout';
 import VideoWindow from './VideoWindow';
 import WipeStack from '../WipeStack';
@@ -44,12 +43,19 @@ function isTextEntryTarget(target: EventTarget | null): boolean {
 }
 
 interface VideoCompareAreaProps {
-  compare: UseVideoCompareReturn;
+  compare: VideoStageApi;
   player: VideoPlayerApi;
   histogramEnabled: boolean;
   colorPickerEnabled: boolean;
   watermarkConfigs: Record<number, WatermarkConfig>;
   treeRoots: string[];
+  /** Free mode has no folder playlist to advance. */
+  showAutoNext?: boolean;
+  /** Free mode has no per-window next/previous video action. */
+  allowVideoSwitch?: boolean;
+  emptyText?: string;
+  /** Free mode: remove the assigned clip from this window. */
+  onRemoveWindow?: (index: number) => void;
 }
 
 interface WindowInfo {
@@ -58,7 +64,18 @@ interface WindowInfo {
   video: VideoEntry | null;
 }
 
-function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnabled, watermarkConfigs, treeRoots }: VideoCompareAreaProps) {
+function VideoCompareArea({
+  compare,
+  player,
+  histogramEnabled,
+  colorPickerEnabled,
+  watermarkConfigs,
+  treeRoots,
+  showAutoNext = true,
+  allowVideoSwitch = true,
+  emptyText,
+  onRemoveWindow,
+}: VideoCompareAreaProps) {
   const { t } = useI18n();
   const sharedZoom = useSharedZoom();
   const { zoomByAt } = sharedZoom;
@@ -95,11 +112,15 @@ function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnable
     const onKey = (e: KeyboardEvent) => {
       if (isTextEntryTarget(e.target)) return;
       if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevVideo();
+        if (allowVideoSwitch) {
+          e.preventDefault();
+          prevVideo();
+        }
       } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        nextVideo();
+        if (allowVideoSwitch) {
+          e.preventDefault();
+          nextVideo();
+        }
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         zoomByAt(1.15, null, null);
@@ -120,7 +141,16 @@ function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnable
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [nextVideo, prevVideo, stepFrame, togglePlay, zoomByAt, isPlaying, allVideosReady]);
+  }, [
+    nextVideo,
+    prevVideo,
+    stepFrame,
+    togglePlay,
+    zoomByAt,
+    isPlaying,
+    allVideosReady,
+    allowVideoSwitch,
+  ]);
 
   // reset fit on video switch
   const { resetFit } = sharedZoom;
@@ -168,7 +198,9 @@ function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnable
     return (
       <main className="flex-1 min-w-0 flex flex-col">
         <div className="flex-1 flex items-center justify-center bg-[#1e1e1e]">
-          <span className="text-sm text-[#888888]">{t('compare.emptyVideo')}</span>
+          <span className="text-sm text-[#888888]">
+            {emptyText ?? t('compare.emptyVideo')}
+          </span>
         </div>
       </main>
     );
@@ -225,6 +257,11 @@ function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnable
         wipeMode={wipe}
         wipeSide={i === 0 ? 'first' : 'second'}
         showColorReadout={!wipe || sampleSide === (i === 0 ? 'first' : 'second')}
+        onRemove={
+          onRemoveWindow && w.video
+            ? () => onRemoveWindow(w.index)
+            : undefined
+        }
         blindVote={
           blind && blindName && w.video
             ? {
@@ -265,7 +302,12 @@ function VideoCompareArea({ compare, player, histogramEnabled, colorPickerEnable
   return (
     <main className="flex-1 min-w-0 min-h-0 flex flex-col">
       {windowsArea}
-      <PlayerBar player={player} mainFps={mainFps} playDisabled={playDisabled} />
+      <PlayerBar
+        player={player}
+        mainFps={mainFps}
+        playDisabled={playDisabled}
+        showAutoNext={showAutoNext}
+      />
     </main>
   );
 }

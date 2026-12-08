@@ -20,6 +20,7 @@ interface ThumbnailColumnProps {
     e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean },
     topInViewport: number,
   ) => void;
+  onContextMenu?: (image: FileEntry, x: number, y: number) => void;
 }
 
 const ITEM_HEIGHT = 220;
@@ -34,6 +35,7 @@ function ThumbnailColumn({
   alignSourcePath,
   alignOffset,
   onSelect,
+  onContextMenu,
 }: ThumbnailColumnProps) {
   const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -154,6 +156,7 @@ function ThumbnailColumn({
                     image={img}
                     selected={idx === currentIndex}
                     onClick={(e) => onSelect(idx, e, idx * ITEM_HEIGHT - scrollTop)}
+                    onContextMenu={onContextMenu}
                   />
                 </div>
               );

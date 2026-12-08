@@ -51,6 +51,8 @@ interface VideoWindowProps {
   wipeMode?: boolean;
   wipeSide?: 'first' | 'second';
   showColorReadout?: boolean;
+  /** Free mode: remove this window's assigned clip. */
+  onRemove?: () => void;
 }
 
 const PREFETCH_RANGE = 3;
@@ -101,6 +103,7 @@ export default function VideoWindow({
   wipeMode = false,
   wipeSide = 'first',
   showColorReadout = true,
+  onRemove,
 }: VideoWindowProps) {
   const { t } = useI18n();
   const wipeInfoSlot = useWipeInfoSlot(wipeSide);
@@ -620,6 +623,20 @@ export default function VideoWindow({
           onOverlayStart={(p) => setOverlayVideoPath(p)}
           onOverlayEnd={() => setOverlayVideoPath(null)}
         />
+      )}
+      {!wipeMode && video && onRemove && (
+        <button
+          type="button"
+          title={t('free.removeWindow')}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          className="shrink-0 px-1 text-base leading-none text-[#888888] hover:text-[#ef4444]"
+        >
+          ×
+        </button>
       )}
     </div>
   );

@@ -43,6 +43,16 @@ export function useWatermark(storageKey: string, defaultOutline = true) {
 
   const clearTexts = useCallback(() => setTextsState({}), []);
 
+  /** Drop the watermark for one window without shifting the others. */
+  const clearAt = useCallback((index: number) => {
+    setTextsState((prev) => {
+      if (!(index in prev)) return prev;
+      const next = { ...prev };
+      delete next[index];
+      return next;
+    });
+  }, []);
+
   /** Drop the watermark for a removed window and shift later windows down. */
   const removeAt = useCallback((index: number) => {
     setTextsState((prev) => {
@@ -101,5 +111,16 @@ export function useWatermark(storageKey: string, defaultOutline = true) {
     return map;
   }, [texts, style]);
 
-  return { style, setStyle, texts, setText, clearTexts, removeAt, fillFolderNames, reorder, configs };
+  return {
+    style,
+    setStyle,
+    texts,
+    setText,
+    clearTexts,
+    clearAt,
+    removeAt,
+    fillFolderNames,
+    reorder,
+    configs,
+  };
 }

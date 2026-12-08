@@ -22,6 +22,8 @@ interface VideoTopNavProps {
   onBlindToggle: () => void;
   wipeActive: boolean;
   onWipeToggle: () => void;
+  freeActive: boolean;
+  onFreeToggle: () => void;
 }
 
 function VideoTopNav({
@@ -37,6 +39,8 @@ function VideoTopNav({
   onBlindToggle,
   wipeActive,
   onWipeToggle,
+  freeActive,
+  onFreeToggle,
 }: VideoTopNavProps) {
   const { t } = useI18n();
   const [helpOpen, setHelpOpen] = useState(false);
@@ -59,6 +63,7 @@ function VideoTopNav({
           <button
             type="button"
             onClick={onWatermarkClick}
+            title={t('nav.watermarkTip')}
             className="text-sm text-[#888888] hover:text-[#e0e0e0] cursor-pointer select-none px-2 py-1 rounded hover:bg-[#2b2b2b]"
           >
             {t('nav.watermark')}
@@ -68,24 +73,35 @@ function VideoTopNav({
             onChange={onHistogramToggle}
             color="#4a9eff"
             label={t('nav.histogram')}
+            title={t('nav.histogramTip')}
+          />
+          <Toggle
+            checked={freeActive}
+            onChange={onFreeToggle}
+            color="#4a9eff"
+            label={t('nav.free')}
+            title={t('nav.freeTip')}
           />
           <Toggle
             checked={wipeActive}
             onChange={onWipeToggle}
             color="#4a9eff"
             label={t('nav.wipe')}
+            title={t('nav.wipeTip')}
           />
           <Toggle
             checked={annotationActive}
             onChange={onAnnotationToggle}
             color="#4a9eff"
             label={t('nav.annotation')}
+            title={t('nav.annotationTip')}
           />
           <Toggle
             checked={blindActive}
             onChange={onBlindToggle}
             color="#ff8c00"
             label={t('nav.blind')}
+            title={t('nav.blindTip')}
           />
           <ColorPickerButton
             active={colorPickerEnabled}

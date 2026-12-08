@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { evictImageCache, fetchImageBlob } from '../api';
-import type { UseImageCompareReturn } from './useImageCompare';
+import type { ImageStageApi } from './useImageCompare';
 
 const PREFETCH_RANGE = 3;
 
 // 监听每文件夹 currentIndices 变化，预取各列当前图片前后各 PREFETCH_RANGE 张，
 // 并通过 evictImageCache 淘汰范围外的缓存条目。
-export function useImagePrefetch(compare: UseImageCompareReturn): void {
+export function useImagePrefetch(compare: ImageStageApi): void {
   const { filteredImages, selectedFolders, currentIndices } = compare;
 
   const indicesKey = selectedFolders
