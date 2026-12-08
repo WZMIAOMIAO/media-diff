@@ -113,6 +113,8 @@ export const zh: Dict = {
   'free.emptyWindow': '未分配素材',
   'free.emptyStage': '右键缩略图将素材添加到窗口',
   'free.removeWindow': '从窗口移除',
+  'free.clearWindows': '清空全部',
+  'free.clearWindowsTip': '清空所有自由对比窗口',
 
   // window / compare area
   'window.noImage': '无图片',
@@ -413,6 +415,8 @@ export const en: Dict = {
   'free.emptyWindow': 'No clip assigned',
   'free.emptyStage': 'Right-click a thumbnail to add it to a window',
   'free.removeWindow': 'Remove from window',
+  'free.clearWindows': 'Clear all',
+  'free.clearWindowsTip': 'Remove all clips from the free compare windows',
 
   // window / compare area
   'window.noImage': 'No image',

@@ -16,6 +16,7 @@ import type {
 import { useAnnotation, buildPathGroups } from './useAnnotation';
 import { t } from '../i18n/store';
 import { showAlert } from '../dialog/store';
+import { findAlignMatchIndex } from '../utils/alignMatch';
 
 export type { BlindEvalApi } from '../types';
 
@@ -636,13 +637,10 @@ export function useImageCompare(): UseImageCompareReturn {
       const next = new Map(indicesRef.current);
       for (const f of foldersRef.current) {
         const l = filteredImagesRef.current.get(f.path) ?? [];
-        if (l.length === 0) {
-          next.set(f.path, 0);
-          continue;
-        }
-        const found = l.findIndex((i) => keyOf(i) === key);
-        const targetIdx = found >= 0 ? found : Math.min(srcIdx, l.length - 1);
-        next.set(f.path, Math.max(0, Math.min(targetIdx, l.length - 1)));
+        if (l.length === 0) continue;
+        const found = findAlignMatchIndex(l, key, keyOf);
+        if (found < 0) continue;
+        next.set(f.path, found);
       }
       indicesRef.current = next;
       alignSourcePathRef.current = folderPath;

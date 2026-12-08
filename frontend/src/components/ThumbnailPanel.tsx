@@ -8,6 +8,7 @@ import { useI18n } from '../i18n';
 
 interface ThumbnailPanelProps {
   compare: UseImageCompareReturn;
+  onClearFreeWindows?: () => void;
 }
 
 const MIN_W = 220;
@@ -20,7 +21,7 @@ interface ContextMenuState {
   image: FileEntry;
 }
 
-function ThumbnailPanel({ compare }: ThumbnailPanelProps) {
+function ThumbnailPanel({ compare, onClearFreeWindows }: ThumbnailPanelProps) {
   const { t } = useI18n();
   const [width, setWidth] = useState(DEFAULT_W);
   const [collapsed, setCollapsed] = useState(false);
@@ -85,6 +86,8 @@ function ThumbnailPanel({ compare }: ThumbnailPanelProps) {
   }
 
   const showIntersection = compare.selectedFolders.length >= 2;
+  const freeWindowCount = compare.freeWindows.filter(Boolean).length;
+  const hasFreeWindows = freeWindowCount > 0;
 
   return (
     <aside
@@ -158,8 +161,43 @@ function ThumbnailPanel({ compare }: ThumbnailPanelProps) {
       )}
 
       {compare.free && (
-        <div className="px-2 py-1 text-xs text-[#4a9eff] border-b border-[#3c3c3c]">
-          {t('free.thumbnailHint')}
+        <div className="shrink-0 flex items-center gap-2 px-2 py-1 text-xs text-[#4a9eff] border-b border-[#3c3c3c]">
+          <span className="min-w-0 flex-1 truncate">{t('free.thumbnailHint')}</span>
+          <button
+            type="button"
+            onClick={onClearFreeWindows}
+            disabled={!hasFreeWindows || !onClearFreeWindows}
+            title={t('free.clearWindowsTip')}
+            className={`shrink-0 inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+              hasFreeWindows && onClearFreeWindows
+                ? 'border-[#ef4444]/40 bg-[#ef4444]/10 text-[#fca5a5] hover:border-[#ef4444] hover:bg-[#ef4444]/20 hover:text-white'
+                : 'border-[#3c3c3c] text-[#666666] cursor-not-allowed'
+            }`}
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6h18" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+            <span>{t('free.clearWindows')}</span>
+            {hasFreeWindows && (
+              <span className="rounded bg-[#ef4444]/20 px-1 text-[10px] leading-4 tabular-nums">
+                {freeWindowCount}
+              </span>
+            )}
+          </button>
         </div>
       )}
 

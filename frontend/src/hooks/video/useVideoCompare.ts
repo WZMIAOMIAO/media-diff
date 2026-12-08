@@ -21,6 +21,7 @@ import type {
 import { useAnnotation, buildPathGroups } from '../useAnnotation';
 import { t } from '../../i18n/store';
 import { showAlert } from '../../dialog/store';
+import { findAlignMatchIndex } from '../../utils/alignMatch';
 
 const VIDEO_COMMON_TEXTS_KEY = 'video_viewer_common_texts';
 
@@ -725,13 +726,10 @@ export function useVideoCompare(): UseVideoCompareReturn {
       const next = new Map(indicesRef.current);
       for (const f of foldersRef.current) {
         const l = filteredVideosRef.current.get(f.path) ?? [];
-        if (l.length === 0) {
-          next.set(f.path, 0);
-          continue;
-        }
-        const found = l.findIndex((v) => keyOf(v) === key);
-        const targetIdx = found >= 0 ? found : Math.min(srcIdx, l.length - 1);
-        next.set(f.path, Math.max(0, Math.min(targetIdx, l.length - 1)));
+        if (l.length === 0) continue;
+        const found = findAlignMatchIndex(l, key, keyOf);
+        if (found < 0) continue;
+        next.set(f.path, found);
       }
       indicesRef.current = next;
       alignSourcePathRef.current = folderPath;

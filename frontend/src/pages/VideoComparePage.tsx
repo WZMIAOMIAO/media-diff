@@ -198,6 +198,12 @@ export default function VideoComparePage() {
     if (compare.clearFreeWindow(index)) freeWatermark.clearAt(index);
   };
 
+  const handleClearFreeWindows = () => {
+    player.pause();
+    compare.clearFreeWindows();
+    freeWatermark.clearTexts();
+  };
+
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#1e1e1e] text-[#e0e0e0]">
       <VideoTopNav
@@ -224,7 +230,10 @@ export default function VideoComparePage() {
           onRemoveFolder={handleRemoveFolder}
           onClearFolders={handleClearFolders}
         />
-        <VideoThumbnailPanel compare={compare} />
+        <VideoThumbnailPanel
+          compare={compare}
+          onClearFreeWindows={handleClearFreeWindows}
+        />
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <VideoCompareArea
             compare={stage}

@@ -178,6 +178,11 @@ export default function ImageComparePage() {
     if (compare.clearFreeWindow(index)) freeWatermark.clearAt(index);
   };
 
+  const handleClearFreeWindows = () => {
+    compare.clearFreeWindows();
+    freeWatermark.clearTexts();
+  };
+
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#1e1e1e] text-[#e0e0e0]">
       <TopNav
@@ -203,7 +208,10 @@ export default function ImageComparePage() {
           onRemoveFolder={handleRemoveFolder}
           onClearFolders={handleClearFolders}
         />
-        <ThumbnailPanel compare={compare} />
+        <ThumbnailPanel
+          compare={compare}
+          onClearFreeWindows={handleClearFreeWindows}
+        />
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
           <ImageCompareArea
             compare={stage}
