@@ -11,6 +11,7 @@ import { clientToUV, getContentBox, EYEDROPPER_CURSOR } from '../../utils/colorS
 import { watermarkTextStyle } from '../../utils/watermark';
 import { isPointerInside } from '../../utils/pointer';
 import { getPathRelativeToRoot, getPathRelativeToRoots } from '../../utils/path';
+import { windowHoverStyle } from '../../utils/windowHighlight';
 import { sharedToOwnFrame } from '../../utils/frame';
 import OverlayButtons from '../OverlayButtons';
 import ColorReadout, { type SamplePos } from '../ColorReadout';
@@ -570,13 +571,18 @@ export default function VideoWindow({
   const baseH = srcH * fitRatio;
   const panTransform = `translate(${panX}px, ${panY}px)`;
 
+  const highlightWindow = isHovered && !wipeMode;
+
   // In the 2x2 grid the bottom row renders its title bar below the image so
   // the labels sit at the outer edges instead of crowding the middle.
   const header = (
     <div
-      className={`flex items-center justify-between h-8 px-2 bg-[#252525] shrink-0 border-[#3c3c3c] ${
-        titlePosition === 'bottom' ? 'border-t' : 'border-b'
-      }`}
+      data-window-header=""
+      className={`flex items-center justify-between h-8 px-2 shrink-0 border transition-colors ${
+        highlightWindow
+          ? 'bg-[#2b3443] border-[#4a9eff]/45'
+          : 'bg-[#252525] border-[#3c3c3c]'
+      } ${titlePosition === 'bottom' ? 'border-t' : 'border-b'}`}
     >
       <span className="flex items-center gap-1 min-w-0 flex-1 mr-1">
         {video ? (
@@ -584,7 +590,7 @@ export default function VideoWindow({
             <CopyableFileName
               name={video.name}
               title={videoRelativePath}
-              className="text-xs text-[#e0e0e0]"
+              className={`text-xs transition-colors ${highlightWindow ? 'text-white' : 'text-[#e0e0e0]'}`}
             />
             <span
               className="shrink min-w-0 truncate text-xs text-[#888888]"
@@ -644,6 +650,8 @@ export default function VideoWindow({
   return (
     <div
       ref={outerRef}
+      data-window-index={index}
+      data-window-hover={highlightWindow ? 'true' : 'false'}
       className="relative h-full w-full overflow-hidden bg-[#1e1e1e] flex flex-col select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
@@ -651,7 +659,7 @@ export default function VideoWindow({
         setOverlayVideoPath(null);
       }}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ cursor }}
+      style={{ cursor, ...windowHoverStyle(highlightWindow) }}
     >
       {!wipeMode && titlePosition === 'top' && header}
 
