@@ -278,9 +278,6 @@ export function useVideoCompare(): UseVideoCompareReturn {
         }
         keys = [...union];
       }
-      keys.sort((a, b) =>
-        a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }),
-      );
       if (q) keys = keys.filter((k) => k.toLowerCase().includes(q));
       folders.forEach((f, i) => {
         const m = perFolder[i];
@@ -315,12 +312,6 @@ export function useVideoCompare(): UseVideoCompareReturn {
       if (q) {
         filtered = filtered.filter((v) => v.name.toLowerCase().includes(q));
       }
-      filtered = [...filtered].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        }),
-      );
       map.set(f.path, filtered);
     }
     return map;

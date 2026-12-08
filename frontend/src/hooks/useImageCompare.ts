@@ -53,7 +53,7 @@ export interface UseImageCompareReturn {
   // 每文件夹的图片列表（原始）
   imagesPerFolder: Map<string, FileEntry[]>;
 
-  // 过滤后的图片列表（经过搜索 + 交集过滤，并按文件名排序以保证跨列同名对齐）
+  // 过滤后的图片列表（经过搜索 + 交集过滤，保持后端自然排序）
   filteredImages: Map<string, FileEntry[]>;
 
   // 导航：每文件夹独立索引
@@ -228,8 +228,7 @@ export function useImageCompare(): UseImageCompareReturn {
   const imagesPerFolder = imagesRef.current;
   const currentIndices = indicesRef.current;
 
-  // 过滤 + 排序。按文件名排序使得 Ctrl+点击同名对齐时，
-  // 同名图片在每列的索引可以互相参考。
+  // 过滤并保持后端自然排序，使递归子目录顺序与文件夹树一致。
   const filteredImages = useMemo(() => {
     const map = new Map<string, FileEntry[]>();
     const q = searchQuery.trim().toLowerCase();
@@ -287,9 +286,6 @@ export function useImageCompare(): UseImageCompareReturn {
         }
         keys = [...union];
       }
-      keys.sort((a, b) =>
-        a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }),
-      );
       if (q) keys = keys.filter((k) => k.toLowerCase().includes(q));
       folders.forEach((f, i) => {
         const m = perFolder[i];
@@ -326,12 +322,6 @@ export function useImageCompare(): UseImageCompareReturn {
       if (q) {
         filtered = filtered.filter((i) => i.name.toLowerCase().includes(q));
       }
-      filtered = [...filtered].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        }),
-      );
       map.set(f.path, filtered);
     }
     return map;
