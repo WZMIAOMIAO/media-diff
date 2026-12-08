@@ -188,10 +188,7 @@ export default function VideoComparePage() {
   };
 
   const handleClearFolders = () => {
-    if (compare.clearFolders()) {
-      watermark.clearTexts();
-      freeWatermark.clearTexts();
-    }
+    if (compare.clearFolders()) freeWatermark.clearTexts();
   };
 
   const handleRemoveFreeWindow = (index: number) => {

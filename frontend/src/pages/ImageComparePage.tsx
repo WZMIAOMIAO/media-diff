@@ -168,10 +168,7 @@ export default function ImageComparePage() {
   };
 
   const handleClearFolders = () => {
-    if (compare.clearFolders()) {
-      watermark.clearTexts();
-      freeWatermark.clearTexts();
-    }
+    if (compare.clearFolders()) freeWatermark.clearTexts();
   };
 
   const handleRemoveFreeWindow = (index: number) => {

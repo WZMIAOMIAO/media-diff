@@ -73,6 +73,23 @@ describe('image free compare mode', () => {
     ]);
   });
 
+  it('clears free assignments when clearing normal folders outside free mode', async () => {
+    const { result } = renderHook(() => useImageCompare());
+    await act(async () => {
+      await result.current.addFolder('/v/A');
+    });
+    act(() => {
+      result.current.setFree(true);
+      result.current.assignFreeWindow(0, image('a.jpg'));
+      result.current.setFree(false);
+    });
+
+    act(() => result.current.clearFolders());
+
+    expect(result.current.free).toBe(false);
+    expect(result.current.freeWindows).toEqual([null, null, null, null]);
+  });
+
   it('exits free mode and clears assignments when all folders are cleared', async () => {
     const { result } = renderHook(() => useImageCompare());
     await act(async () => {
