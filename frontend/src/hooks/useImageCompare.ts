@@ -398,11 +398,14 @@ export function useImageCompare(): UseImageCompareReturn {
       }
       const trimmed = path.trim();
       if (!trimmed) return;
+      if (foldersRef.current.some((f) => f.path === trimmed)) {
+        void showAlert(t('tree.alreadyAdded'));
+        return;
+      }
       if (foldersRef.current.length >= 4) {
         void showAlert(t('limit.folders'));
         return;
       }
-      if (foldersRef.current.some((f) => f.path === trimmed)) return;
       let images: FileEntry[] = [];
       try {
         const result = await listImages(trimmed, recursiveRef.current);

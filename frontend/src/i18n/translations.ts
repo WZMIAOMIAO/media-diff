@@ -67,6 +67,7 @@ export const zh: Dict = {
 
   // folder tree
   'tree.menu.add': '添加到多目录对比',
+  'tree.alreadyAdded': '该目录已添加',
   'tree.menu.refresh': '刷新',
   'tree.menu.download': '下载',
   'tree.menu.copyAbs': '复制绝对路径',
@@ -367,6 +368,7 @@ export const en: Dict = {
 
   // folder tree
   'tree.menu.add': 'Add to compare',
+  'tree.alreadyAdded': 'This folder is already added',
   'tree.menu.refresh': 'Refresh',
   'tree.menu.download': 'Download',
   'tree.menu.copyAbs': 'Copy absolute path',
